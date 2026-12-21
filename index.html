@@ -18,12 +18,11 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Living specimens for your website." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="styles.css?v=25" />
+    <link rel="stylesheet" href="styles.css?v=26" />
     <link rel="stylesheet" href="home.css?v=4" />
-    <script src="specimen-scan.js?v=4" defer></script>
+    <script src="specimen-scan.js?v=5" defer></script>
     <script src="embed.js?v=1" defer></script>
     <script src="sound.js?v=1" defer></script>
-    <script src="dive.js?v=1" defer></script>
     <script src="reveal.js?v=2" defer></script>
     <script src="home.js?v=3" defer></script>
     <script src="contact.js?v=1" defer></script>
@@ -60,7 +59,7 @@
         <form id="builder">
           <fieldset>
             <legend>Creature</legend>
-            <div class="picks"><label class="pick"><input type="radio" name="name" value="medusa" checked /><span>Medusa</span></label><label class="pick"><input type="radio" name="name" value="moon-jelly" /><span>Moon jelly</span></label><label class="pick"><input type="radio" name="name" value="giant-siphonophore" /><span>Siphonophore</span></label><label class="pick"><input type="radio" name="name" value="comb-jelly" /><span>Comb jelly</span></label><label class="pick"><input type="radio" name="name" value="beroe" /><span>Beroe</span></label><label class="pick"><input type="radio" name="name" value="squid" /><span>Squid</span></label><label class="pick"><input type="radio" name="name" value="firefly-squid" /><span>Firefly squid</span></label><label class="pick"><input type="radio" name="name" value="vampire-squid" /><span>Vampire squid</span></label><label class="pick"><input type="radio" name="name" value="dumbo-octopus" /><span>Dumbo octopus</span></label><label class="pick"><input type="radio" name="name" value="anglerfish" /><span>Anglerfish</span></label><label class="pick"><input type="radio" name="name" value="viperfish" /><span>Viperfish</span></label></div>
+            <div class="picks"><label class="pick"><input type="radio" name="name" value="medusa" checked /><span>Medusa</span></label><label class="pick"><input type="radio" name="name" value="moon-jelly" /><span>Moon jelly</span></label><label class="pick"><input type="radio" name="name" value="lions-mane" /><span>Lion’s mane</span></label><label class="pick"><input type="radio" name="name" value="atolla" /><span>Atolla</span></label><label class="pick"><input type="radio" name="name" value="crystal-jelly" /><span>Crystal jelly</span></label><label class="pick"><input type="radio" name="name" value="giant-siphonophore" /><span>Siphonophore</span></label><label class="pick"><input type="radio" name="name" value="man-o-war" /><span>Man o’ war</span></label><label class="pick"><input type="radio" name="name" value="comb-jelly" /><span>Comb jelly</span></label><label class="pick"><input type="radio" name="name" value="beroe" /><span>Beroe</span></label><label class="pick"><input type="radio" name="name" value="squid" /><span>Squid</span></label><label class="pick"><input type="radio" name="name" value="firefly-squid" /><span>Firefly squid</span></label><label class="pick"><input type="radio" name="name" value="vampire-squid" /><span>Vampire squid</span></label><label class="pick"><input type="radio" name="name" value="dumbo-octopus" /><span>Dumbo octopus</span></label><label class="pick"><input type="radio" name="name" value="glass-octopus" /><span>Glass octopus</span></label><label class="pick"><input type="radio" name="name" value="anglerfish" /><span>Anglerfish</span></label><label class="pick"><input type="radio" name="name" value="viperfish" /><span>Viperfish</span></label><label class="pick"><input type="radio" name="name" value="barreleye" /><span>Barreleye</span></label><label class="pick"><input type="radio" name="name" value="gulper-eel" /><span>Gulper eel</span></label></div>
           </fieldset>
           <div class="pair">
           <fieldset>
@@ -154,7 +153,7 @@ export default function Hero() {
           <table>
             <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">What it does</th></tr></thead>
             <tbody>
-              <tr><th scope="row"><code>name</code></th><td><code>medusa</code> <code>moon-jelly</code> <code>giant-siphonophore</code> <code>comb-jelly</code> <code>beroe</code> <code>squid</code> <code>firefly-squid</code> <code>vampire-squid</code> <code>dumbo-octopus</code> <code>anglerfish</code> <code>viperfish</code></td><td>Which creature to show.</td></tr>
+              <tr><th scope="row"><code>name</code></th><td>A creature’s name, such as <code>medusa</code> or <code>gulper-eel</code></td><td>Which creature to show. All 18 are in the builder above and the <a href="specimens.html">specimen tree</a>, and <code>Specimen.names</code> lists them in code.</td></tr>
               <tr><th scope="row"><code>theme</code></th><td><code>dark</code> <code>light</code></td><td>Match it to your page when there is no background. Dark is the default.</td></tr>
               <tr><th scope="row"><code>color</code></th><td>Any CSS colour</td><td>Tints the whole creature. Leave it out for the natural colours.</td></tr>
               <tr><th scope="row"><code>speed</code></th><td><code>0</code> and up</td><td><code>1</code> is normal, <code>0.5</code> is half speed, <code>0</code> is a still picture.</td></tr>
@@ -173,7 +172,7 @@ export default function Hero() {
         <h2>Before you ship</h2>
         <dl>
           <div><dt>Licence</dt><dd>MIT. Use it in personal and commercial work, and change what you like. If you host the file yourself, keep the notice at the top. <a href="https://github.com/rohitdevdesigns/specimen/blob/main/LICENSE">Read the licence</a></dd></div>
-          <div><dt>Weight</dt><dd>About 24 KB compressed for all eleven creatures, with nothing else to install.</dd></div>
+          <div><dt>Weight</dt><dd>About 31 KB compressed for all 18 creatures, with nothing else to install.</dd></div>
           <div><dt>Performance</dt><dd>Creatures stop drawing when they scroll out of view or the tab is hidden.</dd></div>
           <div><dt>Reduced motion</dt><dd>Visitors who turn off animations on their device see a still picture.</dd></div>
         </dl>
@@ -181,7 +180,7 @@ export default function Hero() {
 
       <section class="more">
         <h2>More are on the way</h2>
-        <p>Eleven creatures are ready. 71 more are planned, from deep-sea fish to dinosaurs, dragons and our own originals.</p>
+        <p>18 creatures are ready. 64 more are planned, from deep-sea fish to dinosaurs, dragons and our own originals.</p>
         <a class="ghost" href="specimens.html">See the specimen tree</a>
       </section>
 

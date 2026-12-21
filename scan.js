@@ -396,7 +396,7 @@
         ctx.fillText(`${cur.taxon} · LIVE`, w - 14, h - 14);
       } else {
         const secs = Math.floor(t);
-        const depth = window.siteDive ? window.siteDive.depth : 1180;
+        const depth = 1180;
         ctx.fillText(`REC ● ${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}:${String(frame % 60).padStart(2, '0')}`, w - 16, h - 18);
         ctx.fillText(`DEPTH ${(depth + Math.sin(t * 0.1) * 6).toFixed(0)}M  ·  ${(3.1 - (depth - 1180) / 2800 + Math.sin(t * 0.07) * 0.2).toFixed(1)}°C`, w - 16, h - 34);
         if (!reduceMotion && cycles) {

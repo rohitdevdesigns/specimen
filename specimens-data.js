@@ -35,13 +35,13 @@ window.SPECIMEN_TREE = [
     { name: 'True jellyfish', sci: 'Scyphozoa', specimens: [
       { realm: 'ocean', id: 'medusa', name: 'Medusa', sci: 'Medusozoa', status: 'drawn', scan: 'medusa', zone: 'twilight', rig: 'bell', brief: 'A generic jellyfish: translucent bell, scalloped margin, frilled oral arms and beaded tentacles.' },
       { realm: 'ocean', id: 'moon-jelly', name: 'Moon jelly', sci: 'Aurelia aurita', status: 'drawn', scan: 'moon-jelly', zone: 'sunlit', rig: 'bell', brief: 'Flat saucer bell, four horseshoe gonads seen from above, and a short fine fringe.' },
-      { realm: 'ocean', id: 'lions-mane', name: 'Lion’s mane jelly', sci: 'Cyanea capillata', status: 'planned', zone: 'sunlit', rig: 'bell', brief: 'Eight-lobed bell over a dense mass of very long, hair-like tentacles.' },
-      { realm: 'ocean', id: 'atolla', name: 'Atolla jelly', sci: 'Atolla wyvillei', status: 'planned', zone: 'midnight', rig: 'bell', brief: 'Deep red crown bell with one extra-long tentacle and a spinning ring of blue alarm light.' },
+      { realm: 'ocean', id: 'lions-mane', name: 'Lion’s mane jelly', sci: 'Cyanea capillata', status: 'drawn', scan: 'lions-mane', zone: 'sunlit', rig: 'bell', brief: 'Eight-lobed bell over a dense mass of very long, hair-like tentacles.' },
+      { realm: 'ocean', id: 'atolla', name: 'Atolla jelly', sci: 'Atolla wyvillei', status: 'drawn', scan: 'atolla', zone: 'midnight', rig: 'bell', brief: 'Deep red crown bell with one extra-long tentacle and a spinning ring of blue alarm light.' },
     ] },
     { name: 'Hydrozoans', sci: 'Hydrozoa', specimens: [
       { realm: 'ocean', id: 'giant-siphonophore', name: 'Giant siphonophore', sci: 'Praya dubia', status: 'drawn', scan: 'giant-siphonophore', zone: 'twilight', rig: 'chain', brief: 'A rope-like colony of repeated units, two swimming bells in front, trailing stinging threads.' },
-      { realm: 'ocean', id: 'man-o-war', name: 'Portuguese man o’ war', sci: 'Physalia physalis', status: 'planned', zone: 'sunlit', rig: 'chain', brief: 'Gas-filled float with a pink crest, blue coiled tentacles hanging below the surface.' },
-      { realm: 'ocean', id: 'crystal-jelly', name: 'Crystal jelly', sci: 'Aequorea victoria', status: 'planned', zone: 'sunlit', rig: 'bell', brief: 'Glass-clear bell, many straight radial canals, green points of light around the rim.' },
+      { realm: 'ocean', id: 'man-o-war', name: 'Portuguese man o’ war', sci: 'Physalia physalis', status: 'drawn', scan: 'man-o-war', zone: 'sunlit', rig: 'chain', brief: 'Gas-filled float with a pink crest, blue coiled tentacles hanging below the surface.' },
+      { realm: 'ocean', id: 'crystal-jelly', name: 'Crystal jelly', sci: 'Aequorea victoria', status: 'drawn', scan: 'crystal-jelly', zone: 'sunlit', rig: 'bell', brief: 'Glass-clear bell, many straight radial canals, green points of light around the rim.' },
     ] },
     { name: 'Box jellies', sci: 'Cubozoa', specimens: [
       { realm: 'ocean', id: 'sea-wasp', name: 'Sea wasp', sci: 'Chironex fleckeri', status: 'planned', zone: 'sunlit', rig: 'bell', brief: 'Cube-shaped bell with ribbon tentacles in four bundles, one at each corner.' },
@@ -73,7 +73,7 @@ window.SPECIMEN_TREE = [
     { name: 'Octopuses and vampire squid', sci: 'Vampyropoda', specimens: [
       { realm: 'ocean', id: 'vampire-squid', name: 'Vampire squid', sci: 'Vampyroteuthis infernalis', status: 'drawn', scan: 'vampire-squid', zone: 'twilight', rig: 'mantle', brief: 'Dark webbed cloak of arms lined with soft spines, ear-like fins and large pale eyes.' },
       { realm: 'ocean', id: 'dumbo-octopus', name: 'Dumbo octopus', sci: 'Grimpoteuthis', status: 'drawn', scan: 'dumbo-octopus', zone: 'midnight', rig: 'mantle', brief: 'Round body, two flapping ear fins and a short umbrella of webbed arms.' },
-      { realm: 'ocean', id: 'glass-octopus', name: 'Glass octopus', sci: 'Vitreledonella richardi', status: 'planned', zone: 'twilight', rig: 'mantle', brief: 'Almost fully transparent, with only the eyes, optic nerves and gut visible.' },
+      { realm: 'ocean', id: 'glass-octopus', name: 'Glass octopus', sci: 'Vitreledonella richardi', status: 'drawn', scan: 'glass-octopus', zone: 'twilight', rig: 'mantle', brief: 'Almost fully transparent, with only the eyes, optic nerves and gut visible.' },
     ] },
     { name: 'Nautiluses', sci: 'Nautilidae', specimens: [
       { realm: 'ocean', id: 'nautilus', name: 'Chambered nautilus', sci: 'Nautilus pompilius', status: 'planned', zone: 'twilight', rig: 'shell', brief: 'Coiled striped shell, pinhole eye and many small arms without suckers.' },
@@ -130,8 +130,8 @@ window.SPECIMEN_TREE = [
       { realm: 'ocean', id: 'viperfish', name: 'Viperfish', sci: 'Chauliodus sloani', status: 'drawn', scan: 'viperfish', zone: 'twilight', rig: 'fish', brief: 'Slim body, fangs too long to fit in the mouth, rows of light organs along the belly.' },
       { realm: 'ocean', id: 'lanternfish', name: 'Lanternfish', sci: 'Myctophidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Small, big-eyed fish with a scattered pattern of light spots. Works best as a school.' },
       { realm: 'ocean', id: 'hatchetfish', name: 'Marine hatchetfish', sci: 'Sternoptychidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Thin mirror-silver blade of a body, upturned eyes and downward-facing lights.' },
-      { realm: 'ocean', id: 'barreleye', name: 'Barreleye', sci: 'Macropinna microstoma', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Transparent dome head with green tubular eyes that rotate inside it.' },
-      { realm: 'ocean', id: 'gulper-eel', name: 'Gulper eel', sci: 'Eurypharynx pelecanoides', status: 'planned', zone: 'midnight', rig: 'fish', brief: 'Enormous balloon mouth on a whip-like body with a glowing tail tip.' },
+      { realm: 'ocean', id: 'barreleye', name: 'Barreleye', sci: 'Macropinna microstoma', status: 'drawn', scan: 'barreleye', zone: 'twilight', rig: 'fish', brief: 'Transparent dome head with green tubular eyes that rotate inside it.' },
+      { realm: 'ocean', id: 'gulper-eel', name: 'Gulper eel', sci: 'Eurypharynx pelecanoides', status: 'drawn', scan: 'gulper-eel', zone: 'midnight', rig: 'fish', brief: 'Enormous balloon mouth on a whip-like body with a glowing tail tip.' },
     ] },
     { name: 'Seahorses and seadragons', sci: 'Syngnathidae', specimens: [
       { realm: 'ocean', id: 'seahorse', name: 'Seahorse', sci: 'Hippocampus', status: 'planned', zone: 'sunlit', rig: 'fish', brief: 'Upright ridged body, curled tail and a fast fluttering back fin.' },
