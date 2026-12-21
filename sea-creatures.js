@@ -14,8 +14,12 @@
  *   color   any CSS colour; leave out for the natural colours
  *   speed   1 is normal, 0.5 is half speed, 0 is a still picture
  *   follow  on (default) | off. Whether it leans toward the pointer.
+ *   parts   on: name three body parts at a time, in turn. Or list the ones to keep on
+ *           screen, such as "gonad, tentacle". SeaCreatures.parts('medusa') lists them all.
+ *   position  on: frame the creature and show its live x and y in pixels (and each part's, if named)
  *   label   text for screen readers; without it the creature is treated as decoration
  *
+ * Labels use the page's text colour; set `color` or `--label-font` on the tag in CSS to change them.
  * Size it with CSS (width, height). The background is transparent. It has no dependencies, pauses
  * when off-screen, and shows a still picture to visitors who ask for reduced motion.
  */
@@ -849,21 +853,25 @@
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const STILL_AT = 6; // moment used for still pictures
+  const slug = (label) => label.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+  const partsOf = (name) => new species[name](1).anchors(0).map((a) => slug(a.label));
+  const three = (n) => String(Math.max(0, Math.round(n))).padStart(3, '0');
 
   // Fades the outer edge so the glow never ends in a visible rectangle
   const EDGE = (dir) => `linear-gradient(${dir}, transparent, #000 14%, #000 86%, transparent)`;
   const CSS_TEXT = `
-    :host { display: block; width: 320px; max-width: 100%; aspect-ratio: 4 / 5; }
+    :host { display: block; position: relative; width: 320px; max-width: 100%; aspect-ratio: 4 / 5; }
     :host([hidden]) { display: none; }
     canvas {
       display: block; width: 100%; height: 100%; pointer-events: none;
       -webkit-mask: ${EDGE('to right')}, ${EDGE('to bottom')}; -webkit-mask-composite: source-in;
       mask: ${EDGE('to right')}, ${EDGE('to bottom')}; mask-composite: intersect;
     }
+    canvas.labels { position: absolute; inset: 0; -webkit-mask: none; mask: none; }
     canvas.ink { filter: invert(1) hue-rotate(180deg) saturate(1.4); }`;
 
   class SeaCreature extends HTMLElement {
-    static get observedAttributes() { return ['name', 'theme', 'color', 'speed', 'follow', 'label']; }
+    static get observedAttributes() { return ['name', 'theme', 'color', 'speed', 'follow', 'parts', 'position', 'label']; }
 
     constructor() {
       super();
@@ -874,6 +882,8 @@
       root.append(style, this._canvas);
       this._ctx = this._canvas.getContext('2d');
       this._t = rand(0, 20);
+      this._clock = 0;       // seconds, for label timing
+      this._tags = [];
       this._lean = { x: 0, y: 0, a: 0 };
       this._pointer = null;
       this._visible = false;
@@ -928,6 +938,32 @@
       // on light pages the glow is turned into ink; a chosen colour is used as it is
       this._canvas.classList.toggle('ink', this._light && !this._color);
 
+      const want = (this.getAttribute('parts') || 'off').trim().toLowerCase();
+      this._position = this.hasAttribute('position') && this.getAttribute('position') !== 'off';
+      const key = `${name}|${want}`;
+      if (key !== this._partsKey) {
+        this._partsKey = key;
+        this._tags = [];
+        this._pinned = null;
+        this._parts = !!Species && want !== 'off';
+        if (this._parts && want !== 'on') {
+          const all = partsOf(name);
+          this._pinned = want.split(',').map((w) => slug(w)).filter(Boolean).map((w) => {
+            if (!all.includes(w)) console.warn(`<sea-creature>: ${name} has no part called "${w}". Try ${all.join(', ')}.`);
+            return all.indexOf(w);
+          }).filter((i, at, list) => i >= 0 && list.indexOf(i) === at);
+        }
+      }
+      if ((this._parts || this._position) && !this._labels) {
+        this._labels = document.createElement('canvas');
+        this._labels.className = 'labels';
+        this._labels.setAttribute('aria-hidden', 'true');
+        this.shadowRoot.append(this._labels);
+      } else if (!this._parts && !this._position && this._labels) {
+        this._labels.remove();
+        this._labels = null;
+      }
+
       const label = this.getAttribute('label');
       if (label) { this._canvas.setAttribute('role', 'img'); this._canvas.setAttribute('aria-label', label); this._canvas.removeAttribute('aria-hidden'); }
       else { this._canvas.removeAttribute('role'); this._canvas.removeAttribute('aria-label'); this._canvas.setAttribute('aria-hidden', 'true'); }
@@ -940,7 +976,9 @@
       this._w = w; this._h = h; this._dpr = dpr;
       this._canvas.width = Math.round(w * dpr);
       this._canvas.height = Math.round(h * dpr);
-      if (c) c.r = Math.min(w / (c.box[2] - c.box[0]), h / (c.box[3] - c.box[1])) * 0.86;
+      if (this._labels) { this._labels.width = this._canvas.width; this._labels.height = this._canvas.height; }
+      // leave room at the sides when parts are named
+      if (c) c.r = Math.min((w * (this._parts ? 0.68 : 0.86)) / (c.box[2] - c.box[0]), (h * (this._labels ? 0.8 : 0.86)) / (c.box[3] - c.box[1]));
       this._draw();
     }
 
@@ -960,6 +998,7 @@
       const dt = Math.min(0.066, (now - this._last) / 1000);
       this._last = now;
       this._t += dt * this._speed;
+      this._clock += dt;
 
       // lean toward the pointer, within reason
       let x = 0, y = 0, a = 0;
@@ -981,13 +1020,16 @@
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, w, h);
-      if (!c) return;
+      if (!c) { if (this._labels) this._labels.width += 0; return; }
       const t = this._still ? STILL_AT : this._t, r = c.r, l = this._still ? { x: 0, y: 0, a: 0 } : this._lean;
       const drift = this._still ? 0 : 1;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.translate(w / 2 + drift * Math.sin(t * 0.31) * r * 0.06 + l.x * r * 0.3, h / 2 + drift * Math.sin(t * 0.47) * r * 0.08 + l.y * r * 0.25);
-      ctx.rotate(drift * Math.sin(t * 0.23) * 0.05 + l.a);
+      const px = w / 2 + drift * Math.sin(t * 0.31) * r * 0.06 + l.x * r * 0.3;
+      const py = h / 2 + drift * Math.sin(t * 0.47) * r * 0.08 + l.y * r * 0.25;
+      const turn = drift * Math.sin(t * 0.23) * 0.05 + l.a;
+      ctx.translate(px, py);
+      ctx.rotate(turn);
       ctx.translate(-((c.box[0] + c.box[2]) / 2) * r, -((c.box[1] + c.box[3]) / 2) * r);
       c.draw(ctx, t);
       ctx.restore();
@@ -997,6 +1039,96 @@
         ctx.globalAlpha = this._light ? 0.9 : 0.62;
         ctx.fillStyle = this._color;
         ctx.fillRect(0, 0, w, h);
+      }
+      if (this._labels) this._drawLabels(t, px, py, turn);
+    }
+
+    // Body-part callouts down each side, and a frame with the creature's position
+    _drawLabels(t, px, py, turn) {
+      const g = this._labels.getContext('2d'), c = this._creature, w = this._w, h = this._h, r = c.r;
+      const still = this._still, now = this._clock, css = getComputedStyle(this);
+      const own = css.getPropertyValue('--label-font').trim();
+      const big = w > 420, pad = big ? 18 : 6;
+      const font = `500 ${big ? 12 : 11}px ${own || 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'}`;
+      const ink = css.color, plate = this._light ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.55)';
+      g.setTransform(this._dpr, 0, 0, this._dpr, 0, 0);
+      g.globalAlpha = 1;
+      g.clearRect(0, 0, w, h);
+      g.font = font;
+      g.textBaseline = 'middle';
+      g.lineWidth = 1;
+      g.strokeStyle = g.fillStyle = ink;
+
+      let top = pad;
+      if (this._position) {
+        const bw = Math.min(w - 12, (c.box[2] - c.box[0]) * r + 16), bh = Math.min(h - 40, (c.box[3] - c.box[1]) * r + 16);
+        const x = clamp(px - bw / 2, 6, w - 6 - bw), y = clamp(py - bh / 2, 28, h - 6 - bh), n = 12;
+        g.globalAlpha = 0.6;
+        g.beginPath();
+        for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + bw, y, -1, 1], [x, y + bh, 1, -1], [x + bw, y + bh, -1, -1]]) {
+          g.moveTo(cx + sx * n, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * n);
+        }
+        g.stroke();
+        g.globalAlpha = 1;
+        g.textAlign = 'center';
+        g.fillText(`X ${three(px)}  Y ${three(py)}`, x + bw / 2, y - 12);
+        top = 34;
+      }
+      if (!this._parts) return;
+
+      const bx = ((c.box[0] + c.box[2]) / 2) * r, by = ((c.box[1] + c.box[3]) / 2) * r, cos = Math.cos(turn), sin = Math.sin(turn);
+      const spots = c.anchors(t).map((a) => {
+        const x = a.x - bx, y = a.y - by;
+        return { x: px + x * cos - y * sin, y: py + x * sin + y * cos, text: a.label.replace(/-/g, ' ') };
+      });
+
+      // choose what to show
+      const show = (i) => {
+        const left = this._tags.filter((q) => q.left).length, mid = Math.abs(spots[i].x - px) < r * 0.2;
+        this._tags.push({ i, born: now, left: mid ? left <= this._tags.length - left : spots[i].x < px, y: spots[i].y });
+      };
+      if (this._pinned) {
+        if (!this._tags.length) this._pinned.forEach(show);
+      } else {
+        const count = Math.min(3, spots.length);
+        this._tags = this._tags.filter((q) => !q.gone || now - q.gone < 0.35);
+        const live = this._tags.filter((q) => !q.gone);
+        if (!still && live.length === count && now - live[count - 1].born > 2.4) live.shift().gone = now;
+        while (this._tags.filter((q) => !q.gone).length < count) {
+          const used = this._tags.map((q) => q.i), free = spots.map((_, i) => i).filter((i) => !used.includes(i) && i !== this._lastPart);
+          if (!free.length) break;
+          show(still ? free[0] : free[(Math.random() * free.length) | 0]);
+          this._lastPart = this._tags[0].i;
+        }
+      }
+
+      // stack the labels on each side in the order of the parts, without overlaps
+      const rowH = this._position ? 34 : 20;
+      for (const side of [true, false]) {
+        const list = this._tags.filter((q) => q.left === side).sort((a, b) => a.y - b.y || a.i - b.i);
+        let y = top + rowH / 2;
+        for (const q of list) { q.to = Math.max(y, spots[q.i].y); y = q.to + rowH; }
+        let floor = h - 6 - rowH / 2;
+        for (const q of list.slice().reverse()) { q.to = Math.min(q.to, floor); floor = q.to - rowH; }
+        for (const q of list) q.y = q.shown && !still ? lerp(q.y, q.to, 0.12) : q.to;
+        for (const q of list) q.shown = true;
+      }
+      for (const q of this._tags) {
+        const s = spots[q.i], pos = `X ${three(s.x)} Y ${three(s.y)}`;
+        const tw = Math.max(g.measureText(s.text).width, this._position ? g.measureText(pos).width : 0);
+        const edge = q.left ? pad : w - pad, inner = q.left ? edge + tw + 8 : edge - tw - 8;
+        g.globalAlpha = still ? 1 : q.gone ? clamp01(1 - (now - q.gone) / 0.35) : clamp01((now - q.born) / 0.35);
+        const a = g.globalAlpha;
+        g.globalAlpha = a * 0.55;
+        g.beginPath(); g.moveTo(inner, q.y); g.lineTo(s.x, s.y); g.stroke();
+        g.globalAlpha = a;
+        g.strokeRect(s.x - 3.5, s.y - 3.5, 7, 7);
+        g.fillStyle = plate;
+        g.fillRect(q.left ? edge - 4 : edge - tw - 4, q.y - rowH / 2 + 2, tw + 8, rowH - 4);
+        g.fillStyle = ink;
+        g.textAlign = q.left ? 'left' : 'right';
+        g.fillText(s.text, edge, this._position ? q.y - 6 : q.y);
+        if (this._position) { g.globalAlpha = a * 0.75; g.fillText(pos, edge, q.y + 7); }
       }
     }
   }
@@ -1011,6 +1143,6 @@
     return el;
   }
 
-  window.SeaCreatures = { version: '1.0.0', names: Object.keys(species), species, add, draw: { halo, dot } };
+  window.SeaCreatures = { version: '1.0.0', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
   customElements.define('sea-creature', SeaCreature);
 })();

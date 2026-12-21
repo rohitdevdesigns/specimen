@@ -8,7 +8,7 @@ A visitor finds an underwater creature, copies it, and has it moving on their ow
 
 ## Built on this branch
 
-- **The library**: `sea-creatures.js`, one file with all four creatures and a `<sea-creature>` tag. Transparent background, dark and light pages, custom colour, speed, pointer on or off. Tested on plain pages and in React 18.
+- **The library**: `sea-creatures.js`, one file with all four creatures and a `<sea-creature>` tag. Transparent background, dark and light pages, custom colour, speed, pointer on or off, body-part labels and live position. Tested on plain pages and in React 18.
 - **The front page**: a builder that writes the code as you change it, three steps, three layouts to copy, React and JavaScript use, and every option.
 - **The specimen tree**: 55 specimens in 10 groups. 4 are drawn and can be copied, 7 are up next, 44 are planned.
 - **MIT licence.**
@@ -17,7 +17,7 @@ Not started: new creature drawings, individual specimen pages, and the redesign 
 
 ## One file or many?
 
-The library is a single file, about 13 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
+The library is a single file, about 15 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
 
 New creatures should share movement with existing ones (the rigs listed in `specimens-data.js`). That is what makes 55 of them realistic.
 

@@ -21,7 +21,11 @@ Size it with CSS. The background is transparent.
 | `color` | Any CSS colour | Tints the creature; leave out for natural colours |
 | `speed` | `0` and up, default `1` | `0` is a still picture |
 | `follow` | `on` (default), `off` | Whether it leans toward the pointer |
+| `parts` | `on`, or a list such as `gonad, tentacle` | Names body parts: three at a time in turn, or the ones you list |
+| `position` | `on` | Frames the creature and shows live x and y in pixels |
 | `label` | Text | Description for screen readers; without it the creature is decoration |
+
+`SeaCreatures.parts('medusa')` lists a creature's part names. Labels use the page's text colour.
 
 From JavaScript: `SeaCreatures.add('#hero', { name: 'squid', speed: 0.5 })`.
 

@@ -6,7 +6,26 @@
   const code = document.getElementById('builder-code');
   const custom = document.getElementById('custom-color');
 
+  const partList = document.getElementById('part-list');
+  const partBox = document.getElementById('part-box');
+  let listed = '';
+
+  // one checkbox per body part of the chosen creature
+  function listParts(name) {
+    if (name === listed) return;
+    listed = name;
+    partList.replaceChildren(...window.SeaCreatures.parts(name).map((part) => {
+      const label = document.createElement('label'), input = document.createElement('input'), text = document.createElement('span');
+      label.className = 'pick small';
+      input.type = 'checkbox'; input.name = 'part'; input.value = part;
+      text.textContent = part[0].toUpperCase() + part.slice(1).replace(/-/g, ' ');
+      label.append(input, text);
+      return label;
+    }));
+  }
+
   function update() {
+    listParts(new FormData(form).get('name'));
     const v = new FormData(form);
     const attrs = { name: v.get('name') };
     if (v.get('theme') === 'light') attrs.theme = 'light';
@@ -14,8 +33,11 @@
     else if (v.get('color')) attrs.color = v.get('color');
     if (v.get('speed') !== '1') attrs.speed = v.get('speed');
     if (!v.get('follow')) attrs.follow = 'off';
+    if (v.get('parts')) attrs.parts = v.getAll('part').join(', ') || 'on';
+    if (v.get('position')) attrs.position = 'on';
+    partBox.hidden = !v.get('parts');
     // only touch what changed, so the animation carries on smoothly
-    for (const key of ['name', 'theme', 'color', 'speed', 'follow']) {
+    for (const key of ['name', 'theme', 'color', 'speed', 'follow', 'parts', 'position']) {
       if (attrs[key] == null) live.removeAttribute(key);
       else if (live.getAttribute(key) !== attrs[key]) live.setAttribute(key, attrs[key]);
     }

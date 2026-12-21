@@ -19,13 +19,13 @@
     <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Make something super." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="styles.css?v=24" />
-    <link rel="stylesheet" href="home.css?v=2" />
-    <script src="sea-creatures.js?v=1" defer></script>
+    <link rel="stylesheet" href="home.css?v=3" />
+    <script src="sea-creatures.js?v=3" defer></script>
     <script src="embed.js?v=1" defer></script>
     <script src="sound.js?v=1" defer></script>
     <script src="dive.js?v=1" defer></script>
     <script src="reveal.js?v=2" defer></script>
-    <script src="home.js?v=1" defer></script>
+    <script src="home.js?v=2" defer></script>
     <script src="contact.js?v=1" defer></script>
   </head>
   <body>
@@ -62,9 +62,22 @@
             <legend>Creature</legend>
             <div class="picks"><label class="pick"><input type="radio" name="name" value="medusa" checked /><span>Medusa</span></label><label class="pick"><input type="radio" name="name" value="squid" /><span>Squid</span></label><label class="pick"><input type="radio" name="name" value="comb-jelly" /><span>Comb jelly</span></label><label class="pick"><input type="radio" name="name" value="anglerfish" /><span>Anglerfish</span></label></div>
           </fieldset>
+          <div class="pair">
           <fieldset>
             <legend>Your page is</legend>
             <div class="picks"><label class="pick"><input type="radio" name="theme" value="dark" checked /><span>Dark</span></label><label class="pick"><input type="radio" name="theme" value="light" /><span>Light</span></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Show on it</legend>
+            <div class="picks">
+              <label class="pick"><input type="checkbox" name="parts" value="on" /><span>Body parts</span></label>
+              <label class="pick"><input type="checkbox" name="position" value="on" /><span>Position</span></label>
+            </div>
+          </fieldset>
+          </div>
+          <fieldset id="part-box" hidden>
+            <legend>Which parts? Leave empty to show them in turn.</legend>
+            <div class="picks" id="part-list"></div>
           </fieldset>
           <fieldset>
             <legend>Colour</legend>
@@ -146,17 +159,20 @@ export default function Hero() {
               <tr><th scope="row"><code>color</code></th><td>Any CSS colour</td><td>Tints the whole creature. Leave it out for the natural colours.</td></tr>
               <tr><th scope="row"><code>speed</code></th><td><code>0</code> and up</td><td><code>1</code> is normal, <code>0.5</code> is half speed, <code>0</code> is a still picture.</td></tr>
               <tr><th scope="row"><code>follow</code></th><td><code>on</code> <code>off</code></td><td>Whether it leans toward the pointer. On by default.</td></tr>
+              <tr><th scope="row"><code>parts</code></th><td><code>on</code> or a list</td><td>Names body parts. <code>on</code> shows three at a time, in turn. A list such as <code>gonad, tentacle</code> keeps those on screen.</td></tr>
+              <tr><th scope="row"><code>position</code></th><td><code>on</code></td><td>Frames the creature and shows its live x and y in pixels, measured from the top left of the tag. With <code>parts</code>, each part shows its own.</td></tr>
               <tr><th scope="row"><code>label</code></th><td>Text</td><td>A description for screen readers. Without it, the creature counts as decoration and is skipped.</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="lead">Labels take your page’s text colour. To change them, set <code>color</code> or <code>--label-font</code> on the tag in your CSS.</p>
       </section>
 
       <section class="know">
         <h2>Before you ship</h2>
         <dl>
           <div><dt>Licence</dt><dd>MIT. Use it in personal and commercial work, and change what you like. If you host the file yourself, keep the notice at the top. <a href="https://github.com/rohitdevdesigns/the-super-website/blob/main/LICENSE">Read the licence</a></dd></div>
-          <div><dt>Weight</dt><dd>About 13 KB compressed for all four creatures, with nothing else to install.</dd></div>
+          <div><dt>Weight</dt><dd>About 15 KB compressed for all four creatures, with nothing else to install.</dd></div>
           <div><dt>Performance</dt><dd>Creatures stop drawing when they scroll out of view or the tab is hidden.</dd></div>
           <div><dt>Reduced motion</dt><dd>Visitors who turn off animations on their device see a still picture.</dd></div>
         </dl>

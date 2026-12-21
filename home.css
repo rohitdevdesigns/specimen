@@ -13,15 +13,17 @@ p code, td code, th code { font: 400 .88em 'DM Mono', ui-monospace, monospace; c
 
 .builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: #0a0d18; }
 .stage { position: relative; min-height: 520px; background: #03050b; transition: background .3s; }
-.stage.is-light { background: #f4f6fa; }
+.stage.is-light { background: #f4f6fa; color: #14181f; }
 .stage sea-creature { position: absolute; inset: 0; width: 100%; height: 100%; }
 #builder { display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; min-width: 0; }
+#builder [hidden] { display: none; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 legend, .range { color: #a3b1cb; font-size: .95rem; padding: 0; }
 .picks, .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .pick, .swatch { position: relative; cursor: pointer; }
 .pick input, .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .pick span { display: block; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: .98rem; line-height: 1.2; }
+.small span { padding: 7px 12px; font-size: .9rem; }
 .pick:hover span { border-color: var(--cyan); }
 .pick input:checked + span { background: var(--ink); border-color: var(--ink); color: #000; }
 .swatch span { display: block; width: 40px; height: 40px; border-radius: 50%; border: 5px solid #0a0d18; box-shadow: 0 0 0 1px var(--line); }
