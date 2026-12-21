@@ -99,7 +99,7 @@
     f('zone').textContent = ZONES[s.zone];
     f('rig').textContent = RIGS[s.rig];
     f('code').hidden = !s.scan;
-    if (s.scan) document.getElementById('panel-snippet').textContent = window.embedCode({ name: s.id });
+    if (s.scan) document.getElementById('panel-snippet').textContent = window.embedCode({ name: s.id, background: 'sea', parts: 'on', position: 'on' });
     f('status').textContent = s.scan
       ? 'Ready to use. Colours, sizes and layouts are on the front page.'
       : s.status === 'next' ? 'In the next batch to be drawn.' : 'On the list, not scheduled yet.';

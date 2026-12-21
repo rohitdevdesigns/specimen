@@ -28,7 +28,8 @@
     listParts(new FormData(form).get('name'));
     const v = new FormData(form);
     const attrs = { name: v.get('name') };
-    if (v.get('theme') === 'light') attrs.theme = 'light';
+    if (v.get('bg') === 'sea') attrs.background = 'sea';
+    if (v.get('bg') === 'light') attrs.theme = 'light';
     if (v.get('color') === 'custom') attrs.color = custom.value;
     else if (v.get('color')) attrs.color = v.get('color');
     if (v.get('speed') !== '1') attrs.speed = v.get('speed');
@@ -37,11 +38,12 @@
     if (v.get('position')) attrs.position = 'on';
     partBox.hidden = !v.get('parts');
     // only touch what changed, so the animation carries on smoothly
-    for (const key of ['name', 'theme', 'color', 'speed', 'follow', 'parts', 'position']) {
+    for (const key of ['name', 'theme', 'color', 'background', 'speed', 'follow', 'parts', 'position']) {
       if (attrs[key] == null) live.removeAttribute(key);
       else if (live.getAttribute(key) !== attrs[key]) live.setAttribute(key, attrs[key]);
     }
     stage.classList.toggle('is-light', attrs.theme === 'light');
+    stage.classList.toggle('is-sea', attrs.background === 'sea');
     document.getElementById('speed-value').textContent = v.get('speed') === '0' ? 'Still' : `${v.get('speed')}×`;
     code.textContent = window.embedCode(attrs);
   }
