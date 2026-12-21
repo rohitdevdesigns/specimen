@@ -1,5 +1,5 @@
 /*!
- * Specimen 1.2.0: animated creatures for any website.
+ * Specimen 1.2.1: animated creatures for any website.
  * https://github.com/rohitdevdesigns/specimen
  * MIT License, Copyright (c) 2026 Rohit Kumar
  *
@@ -87,7 +87,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'MEDUSOZOA';
-      this.box = [-1.55, -1.75, 1.55, 2.65];
+      this.box = [-1.85, -1.9, 1.85, 2.95];
       this.tent = Array.from({ length: 24 }, (_, i) => ({ u: -0.97 + (1.94 * i) / 23, len: rand(2.3, 3.4), off: rand(0, TAU), w: rand(0.5, 1) }));
       this.arms = [-0.22, -0.075, 0.075, 0.22].map((u) => ({ u, len: rand(1.7, 2.3), off: rand(0, TAU) }));
       this.speck = Array.from({ length: 80 }, () => ({ u: rand(-1, 1), v: rand(0.05, 0.95), a: rand(0.08, 0.3) }));
@@ -296,7 +296,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'TEUTHIDA';
-      this.box = [-1.15, -1.9, 1.15, 2.75];
+      this.box = [-0.7, -1.9, 0.7, 2.85];
       this.arms = Array.from({ length: 8 }, (_, i) => ({ u: -0.2 + (0.4 * i) / 7, len: rand(1.05, 1.45), off: rand(0, TAU) }));
       this.tents = [{ u: -0.07, len: 2.15, off: rand(0, TAU) }, { u: 0.07, len: 2.05, off: rand(0, TAU) }];
       this.chrom = Array.from({ length: 50 }, () => ({ u: rand(-0.85, 0.85), v: rand(0.08, 0.95), f: rand(0, TAU), s: rand(0.8, 2.6) }));
@@ -512,7 +512,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'CTENOPHORA';
-      this.box = [-1.75, -1.55, 1.75, 2.95];
+      this.box = [-1.65, -1.65, 1.65, 3];
       this.tent = [-1, 1].map((side) => ({ side, off: rand(0, TAU) }));
       this.gut = Array.from({ length: 28 }, () => ({ u: rand(-1, 1), f: rand(0, 1), s: rand(0.6, 1.4) }));
     }
@@ -661,7 +661,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'LOPHIIFORMES';
-      this.box = [-1.65, -1.95, 1.85, 0.95];
+      this.box = [-1.85, -1.95, 1.95, 0.8];
       this.skin = [];
       while (this.skin.length < 26) {
         const x = rand(-0.75, 0.95), y = rand(-0.6, 0.6);
@@ -856,7 +856,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'AURELIA';
-      this.box = [-1.6, -1.05, 1.6, 1.55];
+      this.box = [-1.65, -0.75, 1.65, 1.15];
       this.fringe = Array.from({ length: 96 }, (_, i) => ({ u: -1 + (2 * i) / 95, len: rand(0.16, 0.34), off: rand(0, TAU) }));
       this.arms = [-0.16, -0.05, 0.05, 0.16].map((u) => ({ u, len: rand(0.75, 1), off: rand(0, TAU) }));
       this.motes = Array.from({ length: 40 }, () => ({ u: rand(-1, 1), v: rand(0.1, 0.9), f: rand(0, TAU) }));
@@ -980,7 +980,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'PRAYA';
-      this.box = [-1.45, -1.35, 1.45, 3.85];
+      this.box = [-1.25, -1.4, 1.2, 4.3];
       this.units = Array.from({ length: 15 }, (_, i) => ({ k: 0.08 + (i / 14) * 0.88, len: rand(0.55, 0.9), off: rand(0, TAU), side: i % 2 ? 1 : -1 }));
     }
 
@@ -1067,7 +1067,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'BEROE';
-      this.box = [-1.05, -1.5, 1.05, 1.4];
+      this.box = [-0.95, -1.45, 0.95, 1.3];
       this.branches = Array.from({ length: 8 }, () => Array.from({ length: 7 }, () => ({ s: rand(0.18, 0.9), side: Math.random() < 0.5 ? -1 : 1, len: rand(0.06, 0.16) })));
     }
 
@@ -1178,7 +1178,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'WATASENIA';
-      this.box = [-0.95, -1.25, 0.95, 1.9];
+      this.box = [-0.8, -1.15, 0.8, 1.95];
       // arms: index 0 and 7 are the fourth pair, longer and tipped with three big light organs
       this.arms = Array.from({ length: 8 }, (_, i) => ({ u: -0.22 + (0.44 * i) / 7, len: i === 0 || i === 7 ? rand(0.95, 1.05) : rand(0.62, 0.8), off: rand(0, TAU), lit: i === 0 || i === 7 }));
       this.tents = [{ u: -0.06, len: 1.3, off: rand(0, TAU) }, { u: 0.06, len: 1.22, off: rand(0, TAU) }];
@@ -1312,7 +1312,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'VAMPYROTEUTHIS';
-      this.box = [-1.6, -1.85, 1.6, 2.1];
+      this.box = [-1.75, -1.75, 1.8, 2.15];
       this.arms = Array.from({ length: 8 }, (_, i) => ({ a: -1 + (2 * i) / 7, len: rand(1.45, 1.65), off: rand(0, TAU) }));
       this.skin = Array.from({ length: 60 }, () => ({ x: rand(-0.4, 0.4), y: rand(-1.55, -0.35), f: rand(0, TAU) }));
     }
@@ -1426,7 +1426,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'GRIMPOTEUTHIS';
-      this.box = [-1.3, -1.3, 1.3, 1.15];
+      this.box = [-1.3, -1.4, 1.3, 1.05];
       this.arms = Array.from({ length: 8 }, (_, i) => ({ u: -1 + (2 * i) / 7, off: rand(0, TAU) }));
       this.spots = Array.from({ length: 45 }, () => ({ a: rand(0, TAU), d: Math.sqrt(Math.random()), f: rand(0, TAU) }));
     }
@@ -1529,7 +1529,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'CHAULIODUS';
-      this.box = [-1.8, -1.05, 1.75, 0.65];
+      this.box = [-1.7, -1.2, 1.8, 0.55];
       this.skin = Array.from({ length: 50 }, () => ({ x: rand(-1.1, 1.2), y: rand(-0.16, 0.14) }));
     }
 
@@ -1650,7 +1650,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'ATOLLA';
-      this.box = [-1.45, -0.95, 1.45, 3.1];
+      this.box = [-1.8, -0.75, 1.8, 3.2];
       this.tent = Array.from({ length: 22 }, (_, i) => ({ u: -0.95 + (1.9 * i) / 21, len: rand(0.55, 0.85), off: rand(0, TAU) }));
       this.giant = { u: 0.42, off: rand(0, TAU) };
     }
@@ -1746,7 +1746,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'AEQUOREA';
-      this.box = [-1.5, -1.0, 1.5, 2.35];
+      this.box = [-1.5, -0.9, 1.5, 2.4];
       this.tent = Array.from({ length: 64 }, (_, i) => ({ u: -0.98 + (1.96 * i) / 63, len: rand(1.6, 2.3), off: rand(0, TAU) }));
       this.green = Array.from({ length: 40 }, (_, i) => ({ u: -0.97 + (1.94 * i) / 39, f: rand(0, TAU) }));
     }
@@ -1821,7 +1821,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'CYANEA';
-      this.box = [-1.5, -1.1, 1.5, 3.55];
+      this.box = [-1.6, -1.05, 1.55, 3.3];
       this.hair = [];
       for (let c = 0; c < 8; c++) for (let j = 0; j < 16; j++) this.hair.push({ u: -0.86 + (c / 7) * 1.72 + rand(-0.06, 0.06), len: rand(2.4, 3.3), off: rand(0, TAU), c });
       this.frills = Array.from({ length: 6 }, (_, i) => ({ u: -0.32 + (0.64 * i) / 5, len: rand(1, 1.4), off: rand(0, TAU) }));
@@ -1904,8 +1904,8 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'PHYSALIA';
-      this.box = [-1.5, -1.25, 1.5, 3.15];
-      this.long = Array.from({ length: 7 }, (_, i) => ({ x: -0.5 + i * 0.16 + rand(-0.04, 0.04), len: rand(2.3, 3), off: rand(0, TAU), coil: rand(0.3, 0.7) }));
+      this.box = [-1.6, -1.55, 1.55, 2.6];
+      this.long = Array.from({ length: 9 }, (_, i) => ({ x: -0.55 + i * 0.13 + rand(-0.04, 0.04), len: i % 3 === 1 ? rand(2.6, 3) : rand(1.3, 2.1), off: rand(0, TAU), coil: rand(0.3, 0.7) }));
       this.polyps = Array.from({ length: 34 }, () => ({ x: rand(-0.6, 0.55), len: rand(0.18, 0.5), off: rand(0, TAU), pink: Math.random() < 0.4 }));
     }
 
@@ -1967,17 +1967,34 @@
       ctx.shadowColor = 'rgba(170,150,255,0.7)'; ctx.shadowBlur = r * 0.25;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(220,220,255,0.6)'; ctx.stroke();
-      // the crest (sail) along the top, with a ruffled edge
-      ctx.beginPath();
-      ctx.moveTo(-0.55 * r, -0.24 * r);
-      for (let i = 0; i <= 24; i++) {
-        const k = i / 24, x = lerp(-0.55, 0.6, k) * r;
-        const h = Math.sin(k * Math.PI) * 0.34 * r + Math.sin(k * 30 + t * 4) * 0.015 * r;
-        ctx.lineTo(x, -0.28 * r - h + Math.sin(k * Math.PI) * 0.04 * r);
+      // the crest (sail): a pleated, ruffled ridge that grows out of the top of the float
+      const bez = (p0, p1, p2, p3, u) => {
+        const q = 1 - u;
+        return [q * q * q * p0[0] + 3 * q * q * u * p1[0] + 3 * q * u * u * p2[0] + u * u * u * p3[0], q * q * q * p0[1] + 3 * q * q * u * p1[1] + 3 * q * u * u * p2[1] + u * u * u * p3[1]];
+      };
+      const top = (s) => (s < 0.5
+        ? bez([-1.0, 0.04], [-0.95, -0.12], [-0.4, -0.3], [0.25, -0.28], 0.4 + s * 1.2)
+        : bez([0.25, -0.28], [0.75, -0.26], [0.98, -0.04], [0.8, 0.14], (s - 0.5) * 1.0)).map((v) => v * r);
+      const base = [], edge = [];
+      for (let i = 0; i <= 40; i++) {
+        const s = i / 40, [x, y] = top(s);
+        const h = Math.sin(Math.PI * s) ** 0.8 * 0.22 * r + Math.abs(Math.sin(s * 9 * Math.PI + t * 1.5)) * 0.035 * r * Math.sin(Math.PI * s);
+        base.push([x, y + 0.02 * r]);
+        edge.push([x + 0.03 * r * Math.sin(Math.PI * s), y - h]);
       }
-      ctx.lineTo(0.6 * r, -0.26 * r);
-      ctx.fillStyle = 'rgba(255,140,200,0.34)'; ctx.fill();
-      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,200,235,0.8)'; ctx.stroke();
+      ctx.beginPath();
+      base.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
+      for (let i = edge.length - 1; i >= 0; i--) ctx.lineTo(...edge[i]);
+      ctx.closePath();
+      const cg = ctx.createLinearGradient(0, -0.6 * r, 0, -0.2 * r);
+      cg.addColorStop(0, 'rgba(255,120,200,0.32)'); cg.addColorStop(1, 'rgba(190,140,255,0.1)');
+      ctx.fillStyle = cg; ctx.fill();
+      ctx.beginPath();
+      for (let i = 2; i < 40; i += 3) { ctx.moveTo(...base[i]); ctx.lineTo(...edge[i]); } // pleats
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,190,230,0.3)'; ctx.stroke();
+      ctx.beginPath();
+      edge.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
+      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(255,150,215,0.85)'; ctx.stroke();
       // highlight
       ctx.beginPath(); ctx.ellipse(-0.2 * r, -0.12 * r, 0.35 * r, 0.06 * r, -0.1, 0, TAU);
       ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
@@ -1987,7 +2004,7 @@
     anchors(t) {
       const r = this.r, b = this.bob(t);
       return [
-        { x: -0.1 * r, y: -1.15 * r + b, label: 'CREST' },
+        { x: 0.05 * r, y: -1.2 * r + b, label: 'CREST' },
         { x: 0.5 * r, y: -0.82 * r + b, label: 'PNEUMATOPHORE' },
         { x: -0.2 * r, y: -0.35 * r + b, label: 'GASTROZOOID' },
         { ...this.tentPt(this.long[1], 0.15, t), label: 'COIL' },
@@ -2002,7 +2019,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'VITRELEDONELLA';
-      this.box = [-1.3, -1.4, 1.3, 1.65];
+      this.box = [-1.25, -1.45, 1.2, 1.6];
       this.arms = Array.from({ length: 8 }, (_, i) => ({ a: -1.05 + (2.1 * i) / 7, len: rand(1.2, 1.4), off: rand(0, TAU) }));
     }
 
@@ -2083,7 +2100,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'MACROPINNA';
-      this.box = [-1.35, -1.05, 1.75, 0.8];
+      this.box = [-1.25, -0.9, 1.75, 0.85];
     }
 
     // eyes swing between looking up and looking forward
@@ -2178,7 +2195,7 @@
     constructor(r) {
       this.r = r; this.ph = rand(0, TAU);
       this.taxon = 'EURYPHARYNX';
-      this.box = [-1.55, -0.8, 2.25, 1.25];
+      this.box = [-1.55, -0.7, 2.35, 1.15];
     }
 
     gape(t) { const c = (t * 0.25 + this.ph) % 1; return c < 0.6 ? 0.25 : 0.25 + 0.75 * Math.sin(((c - 0.6) / 0.4) * Math.PI); }
@@ -2654,6 +2671,6 @@
     return el;
   }
 
-  window.Specimen = { version: '1.2.0', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
+  window.Specimen = { version: '1.2.1', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
   customElements.define('specimen-scan', SpecimenScan);
 })();
