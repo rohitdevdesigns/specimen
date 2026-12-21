@@ -23,7 +23,7 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 | --- | --- | --- |
 | Ocean life | Medusa, squid, viperfish | 25 drawn, 30 planned |
 | Prehistoric | Anomalocaris, megalodon, Tyrannosaurus | 13 planned |
-| Myths and legends | Kraken, leviathan, western dragon, phoenix | 7 planned |
+| Myths and legends | Kraken, leviathan, western dragon, phoenix | 2 drawn, 5 planned |
 | Originals | Trench titan, Voltjelly | 7 planned |
 
 **Rights rule.** Only real animals, creatures from public-domain myths, and designs that are our own. No characters owned by others, such as film monsters, game creatures or mascots, and no close look-alikes. People ship this code on their own sites under the MIT licence, so one borrowed character would put them and this repository at legal risk. Giants and pocket companions fill that space with designs nobody else owns.
@@ -58,6 +58,7 @@ Keep the dark sea, the glow and the live scanner labels. Use the scanner styling
 2. **Next batch**: done in 1.1.0: moon jelly, giant siphonophore, beroe, firefly squid, vampire squid, dumbo octopus, viperfish.
    Batch 3, in 1.2.0: Atolla, crystal jelly, lion's mane, man o' war, glass octopus, barreleye, gulper eel.
    Batch 4, in 1.3.0: sea angel, blue dragon, chambered nautilus, cuttlefish, manta ray, seahorse, lanternfish.
+   Dragons, in 1.5.0: western dragon (wings, fire in bursts) and eastern dragon (cloud-swimming coil, pearl). The first creatures off the sea floor.
 3. **Specimen pages**, one per drawn creature.
 4. **Rework** Our Story into About, and Field Notes into release notes.
 5. **Everything else**, in small batches, ordered by what people ask for.

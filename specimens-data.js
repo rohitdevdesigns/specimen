@@ -202,8 +202,8 @@ window.SPECIMEN_TREE = [
 
   { realm: 'myth', id: 'myth-sky', name: 'Dragons and firebirds', sci: 'Public-domain folklore', branches: [
     { name: 'Dragons', sci: 'European and East Asian legend', specimens: [
-      { id: 'western-dragon', name: 'Western dragon', sci: 'European legend', status: 'planned', zone: 'sky', rig: 'wing', brief: 'Four legs, bat-like wings, horned head and a long spined tail; breathes fire.' },
-      { id: 'eastern-dragon', name: 'Eastern dragon', sci: 'Chinese legend (lóng)', status: 'planned', zone: 'sky', rig: 'coil', brief: 'Long wingless serpent body that flies by rippling through cloud, with whiskers and antlers.' },
+      { id: 'western-dragon', name: 'Western dragon', sci: 'European legend', status: 'drawn', scan: 'western-dragon', zone: 'sky', rig: 'wing', brief: 'Four legs, bat-like wings, horned head and a long spined tail; breathes fire.' },
+      { id: 'eastern-dragon', name: 'Eastern dragon', sci: 'Chinese legend (lóng)', status: 'drawn', scan: 'eastern-dragon', zone: 'sky', rig: 'coil', brief: 'Long wingless serpent body that flies by rippling through cloud, with whiskers and antlers.' },
     ] },
     { name: 'Firebirds', sci: 'Several traditions', specimens: [
       { id: 'phoenix', name: 'Phoenix', sci: 'Greek and Egyptian legend', status: 'planned', zone: 'sky', rig: 'wing', brief: 'Bird of flame with long trailing tail feathers that burns away and rises from its own ash.' },

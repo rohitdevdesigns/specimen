@@ -1,5 +1,5 @@
 /*!
- * Specimen 1.4.0: animated creatures for any website.
+ * Specimen 1.5.0: animated creatures for any website.
  * https://github.com/rohitdevdesigns/specimen
  * MIT License, Copyright (c) 2026 Rohit Kumar
  *
@@ -9,7 +9,7 @@
  *   <specimen-scan name="medusa"></specimen-scan>
  *
  * Attributes (all optional except name)
- *   name    one of 25 creatures, such as medusa, squid or anglerfish. Specimen.names lists them all.
+ *   name    one of 27 creatures, such as medusa, squid or anglerfish. Specimen.names lists them all.
  *   theme   dark (default) | light. Match it to the page behind the creature.
  *   color   any CSS colour; leave out for the natural colours
  *   speed   1 is normal, 0.5 is half speed, 0 is a still picture
@@ -145,6 +145,7 @@
     'firefly-squid', 'cuttlefish', 'vampire-squid', 'dumbo-octopus', 'glass-octopus',
     'nautilus', 'sea-angel', 'blue-dragon', 'anglerfish', 'viperfish',
     'barreleye', 'gulper-eel', 'lanternfish', 'seahorse', 'manta-ray',
+    'western-dragon', 'eastern-dragon',
   ];
   const species = {};
   const waiting = {};
@@ -581,7 +582,7 @@
     return el;
   }
 
-  const api = { version: '1.4.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot } };
+  const api = { version: '1.5.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot } };
   // where creature files are fetched from; set it if you host the files somewhere else
   Object.defineProperty(api, 'base', { get: () => base, set: (v) => { base = new URL(v, location.href).href.replace(/\/?$/, '/'); } });
   window.Specimen = api;
