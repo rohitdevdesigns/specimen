@@ -34,9 +34,9 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 
 ## One file or many?
 
-The library is a single file, about 41 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
+Since 1.4.0 the library is split. `specimen-scan.js` (about 9 KB compressed) holds the tag, the scanner and the shared drawing helpers. Each creature is its own file in `creatures/` (2 to 3 KB) and loads the first time a page uses it. `specimen-scan.all.js` bundles everything for bundlers and offline use; `node build.js` regenerates it. The link people paste did not change.
 
-New creatures should share movement with existing ones (the rigs listed in `specimens-data.js`). That is what makes 55 of them realistic.
+New creatures should share movement with existing ones (the rigs listed in `specimens-data.js`) and use the shared `skin()` helper so they match the others in detail.
 
 ## The redesigned site
 
