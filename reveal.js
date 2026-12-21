@@ -8,9 +8,9 @@
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
 
-  const REVEAL = 'h1, h2, .story-intro, .hero-bottom, .notes-hero > p:last-child, .card, .note, .principle-list article, .story-cta, .contact-form, .email, .specimen';
+  const REVEAL = 'h1, h2, .story-intro, .hero-bottom, .notes-hero > p:last-child, .card, .note, .principle-list article, .story-cta, .contact-form, .email';
   const DECODE = '.section-label, .eyebrow, .card-meta span, .note-meta span';
-  const LOCK = '.statement, .hello, .principles, .notes-signoff, .specimen-grid';
+  const LOCK = '.statement, .hello, .principles, .notes-signoff';
   const GLYPHS = '▮▯▚▞/\\<>01#*+=';
 
   const items = [...document.querySelectorAll(REVEAL)];

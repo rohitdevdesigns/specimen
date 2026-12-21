@@ -4,24 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Specimens — The Super Website</title>
-    <meta name="description" content="Four bioluminescent deep-sea specimens, scanned live." />
+    <meta name="description" content="A growing library of animated underwater creatures. Browse the full tree: what is drawn, what is next and what is planned." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="The Super Website" />
-    <meta property="og:title" content="The specimen index — The Super Website" />
-    <meta property="og:description" content="Four bioluminescent deep-sea specimens, scanned live." />
+    <meta property="og:title" content="The specimen tree — The Super Website" />
+    <meta property="og:description" content="A growing library of animated underwater creatures. Browse the full tree: what is drawn, what is next and what is planned." />
     <meta property="og:url" content="https://rohitdevdesigns.github.io/the-super-website/specimens.html" />
     <meta property="og:image" content="https://rohitdevdesigns.github.io/the-super-website/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Make something super." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="styles.css?v=19" />
+    <link rel="stylesheet" href="styles.css?v=21" />
     <script src="sound.js?v=1" defer></script>
     <script src="dive.js?v=1" defer></script>
-    <script src="reveal.js?v=1" defer></script>
+    <script src="reveal.js?v=2" defer></script>
+    <script src="specimens-data.js?v=1" defer></script>
+    <script src="tree.js?v=2" defer></script>
     <script src="scan.js?v=17" defer></script>
   </head>
   <body>
@@ -45,60 +47,60 @@
       </nav>
 
       <section class="specimens-hero">
-        <p class="eyebrow">Specimen index / 04 entries</p>
-        <h1>Four lights<br />in the <em>dark.</em></h1>
-        <p>Every creature on this site is drawn live in code. Move your cursor over a specimen to lock onto its anatomy.</p>
+        <p class="eyebrow">Specimen library / in progress</p>
+        <h1>The specimen <em>tree.</em></h1>
+        <p>Every underwater creature we plan to draw, sorted by how they are related. Four are finished. The rest are waiting their turn.</p>
       </section>
 
-      <section class="specimen-grid" aria-label="Specimens">
-          <article class="specimen" id="medusa">
-            <canvas class="scan mini" data-specimens="medusa" aria-hidden="true"></canvas>
-            <div class="specimen-body">
-              <div class="note-meta"><span>Specimen 01</span><span>Medusozoa</span></div>
-              <h2>Medusa</h2>
-              <p class="specimen-log">A bell of jelly-like mesoglea that rows through the water by contracting. Rings of tentacles carry nematocysts — microscopic stinging capsules that fire on contact.</p>
-              <dl class="specimen-stats">
-                <div><dt>Moves by</dt><dd>Bell pulsing</dd></div>
-                <div><dt>Light source</dt><dd>Bioluminescent proteins</dd></div>
-              </dl>
-            </div>
-          </article>
-          <article class="specimen" id="squid">
-            <canvas class="scan mini" data-specimens="squid" aria-hidden="true"></canvas>
-            <div class="specimen-body">
-              <div class="note-meta"><span>Specimen 02</span><span>Teuthida</span></div>
-              <h2>Squid</h2>
-              <p class="specimen-log">Eight arms and two longer feeding tentacles tipped with sucker clubs. Many deep-sea squid carry light organs on their undersides to blend into the faint light from above.</p>
-              <dl class="specimen-stats">
-                <div><dt>Moves by</dt><dd>Jet propulsion & fins</dd></div>
-                <div><dt>Light source</dt><dd>Photophores</dd></div>
-              </dl>
-            </div>
-          </article>
-          <article class="specimen" id="ctenophore">
-            <canvas class="scan mini" data-specimens="ctenophore" aria-hidden="true"></canvas>
-            <div class="specimen-body">
-              <div class="note-meta"><span>Specimen 03</span><span>Ctenophora</span></div>
-              <h2>Comb jelly</h2>
-              <p class="specimen-log">Not a true jellyfish. It swims with eight rows of fused cilia; as they beat they split light into travelling rainbows. Many species also glow blue-green when disturbed.</p>
-              <dl class="specimen-stats">
-                <div><dt>Moves by</dt><dd>Eight beating comb rows</dd></div>
-                <div><dt>Light source</dt><dd>Diffracted light & bioluminescence</dd></div>
-              </dl>
-            </div>
-          </article>
-          <article class="specimen" id="angler">
-            <canvas class="scan mini" data-specimens="angler" aria-hidden="true"></canvas>
-            <div class="specimen-body">
-              <div class="note-meta"><span>Specimen 04</span><span>Lophiiformes</span></div>
-              <h2>Anglerfish</h2>
-              <p class="specimen-log">A modified dorsal spine forms a rod (illicium) tipped with a lure (esca). The glow comes from bacteria living inside the lure, drawing prey toward a mouth full of needle teeth.</p>
-              <dl class="specimen-stats">
-                <div><dt>Moves by</dt><dd>Slow drift, ambush</dd></div>
-                <div><dt>Light source</dt><dd>Symbiotic bacteria</dd></div>
-              </dl>
-            </div>
-          </article>
+      <section class="library" aria-label="Specimen tree">
+        <div class="tree-tools">
+          <div class="tree-chips" role="group" aria-label="Filter by status">
+            <button type="button" data-status="all" aria-pressed="true">All</button>
+            <button type="button" data-status="drawn" aria-pressed="false">Drawn</button>
+            <button type="button" data-status="next" aria-pressed="false">Up next</button>
+            <button type="button" data-status="planned" aria-pressed="false">Planned</button>
+          </div>
+          <label class="tree-field"><span>Depth</span>
+            <select id="tree-zone">
+              <option value="all">Any depth</option>
+              <option value="sunlit">Sunlit, 0–200 m</option>
+              <option value="twilight">Twilight, 200–1,000 m</option>
+              <option value="midnight">Midnight, below 1,000 m</option>
+            </select>
+          </label>
+          <label class="tree-field tree-search"><span>Search</span>
+            <input id="tree-search" type="search" placeholder="Squid, Cnidaria…" autocomplete="off" />
+          </label>
+          <p id="tree-count" class="tree-count" role="status"></p>
+        </div>
+
+        <div class="library-body">
+          <div>
+            <div id="tree" class="tree"></div>
+            <p id="tree-empty" class="tree-empty" hidden>No specimens match. <button type="button" id="tree-reset">Clear filters</button></p>
+            <noscript><p class="tree-empty">The tree needs JavaScript to display.</p></noscript>
+          </div>
+          <aside class="library-side">
+            <article id="specimen-panel" class="specimen" aria-label="Selected specimen" hidden>
+              <canvas class="scan mini" data-specimens="medusa" aria-hidden="true"></canvas>
+              <canvas class="scan mini" data-specimens="squid" aria-hidden="true" hidden></canvas>
+              <canvas class="scan mini" data-specimens="ctenophore" aria-hidden="true" hidden></canvas>
+              <canvas class="scan mini" data-specimens="angler" aria-hidden="true" hidden></canvas>
+              <div class="specimen-blank" data-f="blank" hidden><span>Not drawn yet</span></div>
+              <div class="specimen-body">
+                <p class="panel-path" data-f="path"></p>
+                <h2 data-f="name"></h2>
+                <p class="panel-sci" data-f="sci"></p>
+                <p class="specimen-log" data-f="brief"></p>
+                <dl class="specimen-stats">
+                  <div><dt>Usual depth</dt><dd data-f="zone"></dd></div>
+                  <div><dt>Animation rig</dt><dd data-f="rig"></dd></div>
+                </dl>
+                <p class="panel-status" data-f="status"></p>
+              </div>
+            </article>
+          </aside>
+        </div>
       </section>
     </main>
     <footer>© 2026 The Super Website</footer>
