@@ -18,13 +18,15 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Make something super." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="styles.css?v=21" />
+    <link rel="stylesheet" href="styles.css?v=24" />
     <script src="sound.js?v=1" defer></script>
     <script src="dive.js?v=1" defer></script>
     <script src="reveal.js?v=2" defer></script>
-    <script src="specimens-data.js?v=1" defer></script>
-    <script src="tree.js?v=2" defer></script>
-    <script src="scan.js?v=17" defer></script>
+    <script src="embed.js?v=1" defer></script>
+    <script src="specimens-data.js?v=2" defer></script>
+    <script src="tree.js?v=3" defer></script>
+    <script src="sea-creatures.js?v=1" defer></script>
+    <script src="scan.js?v=18" defer></script>
   </head>
   <body>
     <div class="boot" id="boot" aria-hidden="true">
@@ -39,6 +41,8 @@
       <nav class="nav" aria-label="Main navigation">
         <a class="brand" href="index.html">super<span>•</span>site</a>
         <div class="nav-links">
+          <a class="nav-link" href="index.html#use">How to use it</a>
+          <a class="nav-link" href="specimens.html" aria-current="page">Specimens</a>
           <a class="nav-link" href="story.html">Our story</a>
           <a class="nav-link" href="notes.html">Field notes</a>
           <a class="nav-link" href="index.html#hello">Say hello <span aria-hidden="true">↗</span></a>
@@ -49,7 +53,7 @@
       <section class="specimens-hero">
         <p class="eyebrow">Specimen library / in progress</p>
         <h1>The specimen <em>tree.</em></h1>
-        <p>Every underwater creature we plan to draw, sorted by how they are related. Four are finished. The rest are waiting their turn.</p>
+        <p>Every underwater creature we plan to draw, sorted by how they are related. Four are ready to copy into your own site. The rest are waiting their turn.</p>
       </section>
 
       <section class="library" aria-label="Specimen tree">
@@ -84,14 +88,18 @@
             <article id="specimen-panel" class="specimen" aria-label="Selected specimen" hidden>
               <canvas class="scan mini" data-specimens="medusa" aria-hidden="true"></canvas>
               <canvas class="scan mini" data-specimens="squid" aria-hidden="true" hidden></canvas>
-              <canvas class="scan mini" data-specimens="ctenophore" aria-hidden="true" hidden></canvas>
-              <canvas class="scan mini" data-specimens="angler" aria-hidden="true" hidden></canvas>
+              <canvas class="scan mini" data-specimens="comb-jelly" aria-hidden="true" hidden></canvas>
+              <canvas class="scan mini" data-specimens="anglerfish" aria-hidden="true" hidden></canvas>
               <div class="specimen-blank" data-f="blank" hidden><span>Not drawn yet</span></div>
               <div class="specimen-body">
                 <p class="panel-path" data-f="path"></p>
                 <h2 data-f="name"></h2>
                 <p class="panel-sci" data-f="sci"></p>
                 <p class="specimen-log" data-f="brief"></p>
+                <div class="panel-code" data-f="code" hidden>
+                  <div class="code"><pre tabindex="0"><code id="panel-snippet"></code></pre></div>
+                  <button type="button" class="copy" data-copy="panel-snippet">Copy code</button>
+                </div>
                 <dl class="specimen-stats">
                   <div><dt>Usual depth</dt><dd data-f="zone"></dd></div>
                   <div><dt>Animation rig</dt><dd data-f="rig"></dd></div>

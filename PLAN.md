@@ -8,83 +8,43 @@ A visitor finds an underwater creature, copies it, and has it moving on their ow
 
 ## Built on this branch
 
-- The specimen tree on `specimens.html`: 55 specimens in 10 groups. 4 are drawn, 7 are up next, 44 are planned.
-- Filters for status and depth, plus search, a detail panel, and a link for each specimen (`specimens.html#moon-jelly`).
-- `specimens-data.js`, the single list behind the tree. Adding or reprioritising a specimen is a one-line edit.
+- **The library**: `sea-creatures.js`, one file with all four creatures and a `<sea-creature>` tag. Transparent background, dark and light pages, custom colour, speed, pointer on or off. Tested on plain pages and in React 18.
+- **The front page**: a builder that writes the code as you change it, three steps, three layouts to copy, React and JavaScript use, and every option.
+- **The specimen tree**: 55 specimens in 10 groups. 4 are drawn and can be copied, 7 are up next, 44 are planned.
+- **MIT licence.**
 
-Not started: copyable code, new creature drawings, and the redesign of the other pages.
+Not started: new creature drawings, individual specimen pages, and the redesign of Our Story and Field Notes.
 
-## What people will copy
+## One file or many?
 
-Three ways in, simplest first. The code below is a proposal; none of it works yet.
+The library is a single file, about 13 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
 
-**1. Paste a tag**
-
-```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/rohitdevdesigns/the-super-website@1/library/medusa.js"></script>
-<sea-creature name="medusa" style="width: 400px; height: 500px"></sea-creature>
-```
-
-**2. Use it from JavaScript or a framework**
-
-```js
-import { mount } from './medusa.js';
-const creature = mount(element, { color: '#6ff3ff', speed: 1, labels: false });
-creature.destroy();
-```
-
-**3. Download**: one self-contained `.js` file per creature, plus a transparent PNG still.
-
-Every creature should:
-
-- have a transparent background, with no page styles or fonts required
-- offer the same few options: colour, speed, size, react to pointer, labels on or off
-- pause off-screen and respect reduced-motion settings
-- have no dependencies
-
-## What has to change in the code
-
-All four creatures currently live inside `scan.js`, mixed in with the page's labels, black background, depth readout and sound. They can't be copied out as they are.
-
-| New piece | Job |
-| --- | --- |
-| `library/core.js` | Canvas sizing, timing, pausing, pointer, the `<sea-creature>` tag |
-| `library/rigs/` | Shared movement: bell, comb, mantle, chain, fish, wing, radial, segment, rooted, shell |
-| `library/species/` | One small file per creature: shape, colour, details |
-| `scan.js` | Keeps only the scanner effect, and draws creatures from the library |
-
-The rigs are what make 55 creatures realistic. A moon jelly reuses the medusa's bell movement and changes the shape and markings.
-
-One known problem: the creatures are drawn by adding light, so they fade out on pale backgrounds. They need a second drawing mode for light sites.
+New creatures should share movement with existing ones (the rigs listed in `specimens-data.js`). That is what makes 55 of them realistic.
 
 ## The redesigned site
 
 | Page | Now | Proposed |
 | --- | --- | --- |
-| Home | Showcase headline, idea cards, contact form | One live creature with its copy button, featured creatures, a three-step "how to use it" |
-| Specimens | Tree | Tree stays as the main way to browse; the panel gains colour and speed controls and a Copy button |
+| Home | Done: builder, steps, layouts, options | Add newly released creatures as they arrive |
+| Specimens | Tree | Tree stays as the main way to browse; the panel could gain colour and speed controls |
 | Specimen page | None | One page per drawn creature: large preview, options, code, facts, licence. Good for search engines and sharing |
-| Docs | None | Install, options, framework examples, performance |
 | Field notes | Placeholder notes | Release notes: which creatures were added and how they were drawn |
 | Our story | Brand values | Short About page: why it exists, the licence, how to request a creature |
 
-Main navigation: Specimens, Docs, Notes, About, GitHub.
+No separate Docs page for now: the front page covers it. Main navigation: How to use it, Specimens, Notes, About, GitHub.
 
 Keep the dark sea, the glow and the live scanner labels. Use the scanner styling on the creatures only, and set buttons, code and reading text in the plain typeface so the tool parts are easy to use. The holographic cards could become the featured creature cards.
 
 ## Order of work
 
-1. **Agree the plan.** Review the tree and settle the decisions below.
-2. **Make one creature copyable.** Pull the medusa out of `scan.js`, then test it on a blank page, a light page, and a React app. This proves the approach before anything else is built on it.
-3. **Convert the other three**, and add the copy panel to the tree.
-4. **Redesign** Home, the specimen pages, Docs and About around real, working code.
-5. **First release**: 4 creatures, tagged as version 1 and merged to `main`.
-6. **Next batch**: moon jelly, giant siphonophore, beroe, firefly squid, vampire squid, dumbo octopus, viperfish. Six of the seven reuse a rig from the first four; the siphonophore needs a new one.
-7. **Everything else**, in small batches, ordered by what people ask for.
+1. **Release version 1**: merge to `main`, then tag `v1.0.0`. The code on the front page only works for other people after both.
+2. **Next batch**: moon jelly, giant siphonophore, beroe, firefly squid, vampire squid, dumbo octopus, viperfish. Six of the seven reuse a rig from the first four; the siphonophore needs a new one.
+3. **Specimen pages**, one per drawn creature.
+4. **Rework** Our Story into About, and Field Notes into release notes.
+5. **Everything else**, in small batches, ordered by what people ask for.
 
-## Decisions needed
+## Decisions
 
-1. **Licence.** The repository has none, so legally nobody may reuse the work yet. Suggested: MIT, which allows free use, including commercial, if the notice stays in the code. Alternative: CC BY 4.0, which requires visible credit.
-2. **Name.** "The Super Website" doesn't say what this is. A name about sea creatures would be easier to find and remember.
-3. **Starting format.** Suggested: animated code first, with PNG stills. SVG and video could follow if people ask.
-4. **The tree.** Is anything missing, or in the wrong order?
+- Licence: MIT. Decided.
+- Name: open. "The Super Website" doesn't say what this is. Changing the repository name also changes the link people paste, so settle it before version 1 is released.
+- Is anything missing from the tree, or in the wrong order? Open.

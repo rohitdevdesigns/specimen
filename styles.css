@@ -14,7 +14,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--void); }
+html { scroll-behavior: smooth; background: var(--void); color-scheme: dark; }
 body { margin: 0; background: var(--void); color: var(--ink); font-family: 'Space Grotesk', sans-serif; overflow-x: clip; }
 ::selection { background: var(--cyan); color: #000; }
 
@@ -474,7 +474,8 @@ footer { border-top: 1px solid var(--line); color: var(--dim); margin: 0 auto; m
 .tree-empty { color: var(--dim); }
 .tree-empty button { margin-left: 8px; }
 
-#specimen-panel .scan.mini, .specimen-blank { height: 380px; }
+#specimen-panel .scan.mini, .specimen-blank { height: 300px; }
+@media (min-width: 901px) { #specimen-panel { max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; } }
 .specimen-blank {
   display: grid; place-items: center; color: var(--dim);
   background: repeating-linear-gradient(0deg, rgba(160,190,255,.07) 0 1px, transparent 1px 38px), repeating-linear-gradient(90deg, rgba(160,190,255,.07) 0 1px, transparent 1px 38px);
@@ -496,5 +497,27 @@ footer { border-top: 1px solid var(--line); color: var(--dim); margin: 0 auto; m
   .tree-sci { display: block; margin: 2px 0 0; }
   .tree-search { max-width: none; }
   .tree-branches { padding-left: 4px; }
-  #specimen-panel .scan.mini, .specimen-blank { height: 300px; }
 }
+.nav-link[aria-current] { color: var(--ink); }
+
+/* =========================================================
+   Code blocks and copy buttons (embed.js)
+   ========================================================= */
+.code { position: relative; border: 1px solid var(--line); border-radius: 14px; background: #070a13; overflow: hidden; }
+.code pre { margin: 0; padding: 16px; white-space: pre-wrap; }
+.code code { font: 400 .86rem/1.6 'DM Mono', ui-monospace, monospace; color: #cfe0ff; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code:has(> .copy) pre { padding-right: 104px; }
+.copy, .ghost {
+  font: 500 .95rem/1.2 'Space Grotesk', sans-serif; border-radius: 999px; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.copy { color: #000; background: var(--cyan); border: 1px solid var(--cyan); padding: 13px 22px; }
+.copy:hover { background: #b5f9ff; border-color: #b5f9ff; }
+.copy.is-done { background: var(--aqua); border-color: var(--aqua); }
+.code > .copy { position: absolute; top: 9px; right: 9px; padding: 9px 14px; font-size: .88rem; color: var(--ink); background: #151b2c; border-color: var(--line); }
+.code > .copy:hover { border-color: var(--cyan); }
+.code > .copy.is-done { color: #000; background: var(--aqua); }
+.ghost { display: inline-block; color: var(--ink); background: none; border: 1px solid var(--line); padding: 13px 22px; }
+.ghost:hover { border-color: var(--cyan); }
+:is(.copy, .ghost, .code pre):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+#specimen-panel .panel-code { margin-top: 18px; display: grid; gap: 12px; justify-items: start; }
+#specimen-panel .panel-code .code { width: 100%; }

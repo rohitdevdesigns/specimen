@@ -98,8 +98,10 @@
     f('brief').textContent = s.brief;
     f('zone').textContent = ZONES[s.zone];
     f('rig').textContent = RIGS[s.rig];
-    f('status').textContent = s.status === 'drawn'
-      ? 'Drawn and animated. Copy-ready code comes with the first library release.'
+    f('code').hidden = !s.scan;
+    if (s.scan) document.getElementById('panel-snippet').textContent = window.embedCode({ name: s.id });
+    f('status').textContent = s.scan
+      ? 'Ready to use. Colours, sizes and layouts are on the front page.'
       : s.status === 'next' ? 'In the next batch to be drawn.' : 'On the list, not scheduled yet.';
     place();
     if (updateUrl) history.replaceState(null, '', `#${s.id}`);

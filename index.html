@@ -3,27 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>The Super Website</title>
-    <meta name="description" content="The Super Website — big ideas, made simple." />
+    <title>Sea creatures for your website — The Super Website</title>
+    <meta name="description" content="Free animated sea creatures you can paste into any website. Choose one, copy the code, done." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="The Super Website" />
-    <meta property="og:title" content="Make something super." />
-    <meta property="og:description" content="The Super Website — big ideas, made simple." />
+    <meta property="og:title" content="Sea creatures for your website" />
+    <meta property="og:description" content="Free animated sea creatures you can paste into any website. Choose one, copy the code, done." />
     <meta property="og:url" content="https://rohitdevdesigns.github.io/the-super-website/" />
     <meta property="og:image" content="https://rohitdevdesigns.github.io/the-super-website/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Make something super." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="styles.css?v=21" />
+    <link rel="stylesheet" href="styles.css?v=24" />
+    <link rel="stylesheet" href="home.css?v=2" />
+    <script src="sea-creatures.js?v=1" defer></script>
+    <script src="embed.js?v=1" defer></script>
     <script src="sound.js?v=1" defer></script>
     <script src="dive.js?v=1" defer></script>
     <script src="reveal.js?v=2" defer></script>
-    <script src="scan.js?v=17" defer></script>
-    <script src="holo.js?v=6" defer></script>
+    <script src="home.js?v=1" defer></script>
     <script src="contact.js?v=1" defer></script>
   </head>
   <body>
@@ -39,54 +41,139 @@
       <nav class="nav" aria-label="Main navigation">
         <a class="brand" href="#top">super<span>•</span>site</a>
         <div class="nav-links">
+          <a class="nav-link" href="#use">How to use it</a>
+          <a class="nav-link" href="specimens.html">Specimens</a>
           <a class="nav-link" href="story.html">Our story</a>
           <a class="nav-link" href="notes.html">Field notes</a>
-          <a class="nav-link" href="specimens.html">Specimens</a>
           <a class="nav-link" href="#hello">Say hello <span aria-hidden="true">↗</span></a>
           <button class="snd-toggle" type="button" aria-pressed="false" title="Sound effects">SND <span>OFF</span></button>
         </div>
       </nav>
 
-      <section class="hero" id="top">
-        <canvas class="scan" data-specimens="medusa,squid,ctenophore,angler" aria-hidden="true"></canvas>
-        <p class="eyebrow">A little corner of the internet</p>
-        <h1>Make something<br /><em>super.</em></h1>
-        <div class="hero-bottom">
-          <p>Thoughtful work, bright ideas,<br />and a healthy amount of curiosity.</p>
-          <a class="round-link" href="#hello" aria-label="Jump to contact section">↓</a>
+      <section class="intro" id="top">
+        <h1>Sea creatures for your <em>website.</em></h1>
+        <p>Choose one, copy the code, paste it into your page. They swim, glow and lean toward the pointer, and they’re free to use in any project.</p>
+      </section>
+
+      <section class="builder" aria-label="Creature builder">
+        <div class="stage" id="builder-stage"><sea-creature id="builder-creature" name="medusa"></sea-creature></div>
+        <form id="builder">
+          <fieldset>
+            <legend>Creature</legend>
+            <div class="picks"><label class="pick"><input type="radio" name="name" value="medusa" checked /><span>Medusa</span></label><label class="pick"><input type="radio" name="name" value="squid" /><span>Squid</span></label><label class="pick"><input type="radio" name="name" value="comb-jelly" /><span>Comb jelly</span></label><label class="pick"><input type="radio" name="name" value="anglerfish" /><span>Anglerfish</span></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Your page is</legend>
+            <div class="picks"><label class="pick"><input type="radio" name="theme" value="dark" checked /><span>Dark</span></label><label class="pick"><input type="radio" name="theme" value="light" /><span>Light</span></label></div>
+          </fieldset>
+          <fieldset>
+            <legend>Colour</legend>
+            <div class="swatches">
+              <label class="pick"><input type="radio" name="color" value="" checked /><span>Natural</span></label><label class="swatch"><input type="radio" name="color" value="#2fb8d6" aria-label="Blue" /><span style="background: #2fb8d6"></span></label><label class="swatch"><input type="radio" name="color" value="#8f7bff" aria-label="Violet" /><span style="background: #8f7bff"></span></label><label class="swatch"><input type="radio" name="color" value="#ff6fb1" aria-label="Pink" /><span style="background: #ff6fb1"></span></label><label class="swatch"><input type="radio" name="color" value="#ff8a4c" aria-label="Orange" /><span style="background: #ff8a4c"></span></label><label class="swatch"><input type="radio" name="color" value="#2fbf87" aria-label="Green" /><span style="background: #2fbf87"></span></label><label class="pick"><input type="radio" name="color" value="custom" /><span>Your own</span></label>
+              <input type="color" id="custom-color" value="#d6336c" aria-label="Your own colour" />
+            </div>
+          </fieldset>
+          <div class="pair">
+            <label class="range">Speed <output id="speed-value">1×</output>
+              <input type="range" name="speed" min="0" max="2" step="0.25" value="1" />
+            </label>
+            <label class="check"><input type="checkbox" name="follow" value="on" checked /> Leans toward the pointer</label>
+          </div>
+          <div class="code"><pre tabindex="0"><code id="builder-code"></code></pre></div>
+          <div class="actions">
+            <button type="button" class="copy" data-copy="builder-code">Copy code</button>
+            <a class="ghost" href="sea-creatures.js" download>Download the file</a>
+          </div>
+        </form>
+      </section>
+
+      <section class="use" id="use">
+        <h2>How to use it</h2>
+        <ol class="steps">
+          <li><h3>Add the script</h3><p>Paste this once, anywhere in your page. It covers every creature.</p><div class="code"><pre tabindex="0"><code id="step-1">&lt;script src="https://cdn.jsdelivr.net/gh/rohitdevdesigns/the-super-website@1/sea-creatures.js" async&gt;&lt;/script&gt;</code></pre><button type="button" class="copy" data-copy="step-1">Copy</button></div></li>
+          <li><h3>Place a creature</h3><p>Put the tag where you want it to appear, the same way you’d place an image.</p><div class="code"><pre tabindex="0"><code id="step-2">&lt;sea-creature name="medusa"&gt;&lt;/sea-creature&gt;</code></pre><button type="button" class="copy" data-copy="step-2">Copy</button></div></li>
+          <li><h3>Set the size</h3><p>Use ordinary CSS. The background is transparent, so it sits on whatever is behind it.</p><div class="code"><pre tabindex="0"><code id="step-3">&lt;style&gt;
+  sea-creature { width: 400px; height: 500px; }
+&lt;/style&gt;</code></pre><button type="button" class="copy" data-copy="step-3">Copy</button></div></li>
+        </ol>
+        <p class="aside">Using Webflow, Framer, WordPress or another site builder? Paste steps 1 and 2 together into a block that accepts custom HTML.</p>
+      </section>
+
+      <section class="recipes">
+        <h2>Layouts to copy</h2>
+        <p class="lead">Each preview is running the code beside it. Add the script from step 1 to your page first.</p>
+        <article>
+          <div class="demo" data-demo="recipe-hero" inert></div>
+          <div><h3>Behind a headline</h3><p>For the top of a landing page.</p><div class="code"><pre tabindex="0"><code id="recipe-hero">&lt;section style="position: relative; padding: 120px 32px; background: #03060f; color: #fff; overflow: hidden"&gt;
+  &lt;sea-creature name="medusa" style="position: absolute; top: 0; right: 0; width: 60%; height: 100%"&gt;&lt;/sea-creature&gt;
+  &lt;h1 style="position: relative; max-width: 50%; margin: 0"&gt;Your headline&lt;/h1&gt;
+&lt;/section&gt;</code></pre><button type="button" class="copy" data-copy="recipe-hero">Copy</button></div></div>
+        </article>
+        <article>
+          <div class="demo demo-corner" data-demo="recipe-corner" inert></div>
+          <div><h3>In the corner</h3><p>Stays in view as people scroll.</p><div class="code"><pre tabindex="0"><code id="recipe-corner">&lt;sea-creature name="squid" style="position: fixed; right: 16px; bottom: 16px; width: 130px; height: 200px"&gt;&lt;/sea-creature&gt;</code></pre><button type="button" class="copy" data-copy="recipe-corner">Copy</button></div></div>
+        </article>
+        <article>
+          <div class="demo" data-demo="recipe-empty" inert></div>
+          <div><h3>On an error or empty page</h3><p>On a light background, so it uses <code>theme="light"</code>.</p><div class="code"><pre tabindex="0"><code id="recipe-empty">&lt;div style="padding: 32px; text-align: center; background: #fff; color: #14181f"&gt;
+  &lt;sea-creature name="anglerfish" theme="light" style="width: 260px; height: 210px; margin: 0 auto"&gt;&lt;/sea-creature&gt;
+  &lt;h2 style="margin: 0"&gt;Nothing down here&lt;/h2&gt;
+  &lt;p&gt;The page you wanted has sunk.&lt;/p&gt;
+&lt;/div&gt;</code></pre><button type="button" class="copy" data-copy="recipe-empty">Copy</button></div></div>
+        </article>
+      </section>
+
+      <section class="code-use">
+        <h2>In your own codebase</h2>
+        <div class="two">
+          <div><h3>React</h3><p>Download the file into your project and import it. In Next.js, add <code>'use client'</code> at the top of the component.</p><div class="code"><pre tabindex="0"><code id="use-react">import './sea-creatures.js';
+
+export default function Hero() {
+  return &lt;sea-creature name="medusa" color="#6ff3ff" /&gt;;
+}</code></pre><button type="button" class="copy" data-copy="use-react">Copy</button></div></div>
+          <div><h3>Plain JavaScript</h3><p>Add a creature to any element. It returns the new element, so <code>.remove()</code> takes it away again.</p><div class="code"><pre tabindex="0"><code id="use-js">SeaCreatures.add('#hero', { name: 'squid', speed: 0.5 });</code></pre><button type="button" class="copy" data-copy="use-js">Copy</button></div></div>
         </div>
       </section>
 
-      <section class="statement">
-        <p class="section-label">01 / The idea</p>
-        <h2>Small beginnings can still make a very big impression.</h2>
+      <section class="options">
+        <h2>Options</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Options">
+          <table>
+            <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><code>name</code></th><td><code>medusa</code> <code>squid</code> <code>comb-jelly</code> <code>anglerfish</code></td><td>Which creature to show.</td></tr>
+              <tr><th scope="row"><code>theme</code></th><td><code>dark</code> <code>light</code></td><td>Match it to your page. Dark is the default.</td></tr>
+              <tr><th scope="row"><code>color</code></th><td>Any CSS colour</td><td>Tints the whole creature. Leave it out for the natural colours.</td></tr>
+              <tr><th scope="row"><code>speed</code></th><td><code>0</code> and up</td><td><code>1</code> is normal, <code>0.5</code> is half speed, <code>0</code> is a still picture.</td></tr>
+              <tr><th scope="row"><code>follow</code></th><td><code>on</code> <code>off</code></td><td>Whether it leans toward the pointer. On by default.</td></tr>
+              <tr><th scope="row"><code>label</code></th><td>Text</td><td>A description for screen readers. Without it, the creature counts as decoration and is skipped.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <section class="cards" aria-label="Highlights">
-        <article class="card coral" data-holo="compass">
-          <p>01</p>
-          <h3>Start with<br />curiosity.</h3>
-          <div class="card-meta"><span>Edition 01 / 03</span><span>Curiosity</span></div>
-          <span>✦</span>
-        </article>
-        <article class="card blue" data-holo="rosette">
-          <p>02</p>
-          <h3>Build with<br />care.</h3>
-          <div class="card-meta"><span>Edition 02 / 03</span><span>Care</span></div>
-          <span>●</span>
-        </article>
-        <article class="card yellow" data-holo="arrow">
-          <p>03</p>
-          <h3>Share the<br />good stuff.</h3>
-          <div class="card-meta"><span>Edition 03 / 03</span><span>Signal</span></div>
-          <span>↗</span>
-        </article>
+      <section class="know">
+        <h2>Before you ship</h2>
+        <dl>
+          <div><dt>Licence</dt><dd>MIT. Use it in personal and commercial work, and change what you like. If you host the file yourself, keep the notice at the top. <a href="https://github.com/rohitdevdesigns/the-super-website/blob/main/LICENSE">Read the licence</a></dd></div>
+          <div><dt>Weight</dt><dd>About 13 KB compressed for all four creatures, with nothing else to install.</dd></div>
+          <div><dt>Performance</dt><dd>Creatures stop drawing when they scroll out of view or the tab is hidden.</dd></div>
+          <div><dt>Reduced motion</dt><dd>Visitors who turn off animations on their device see a still picture.</dd></div>
+        </dl>
+      </section>
+
+      <section class="more">
+        <h2>More are on the way</h2>
+        <p>Four creatures are ready and 51 more are planned.</p>
+        <a class="ghost" href="specimens.html">See the specimen tree</a>
       </section>
 
       <section class="hello" id="hello">
-        <p class="section-label">02 / Get in touch</p>
+        <div>
+          <h2>Ask for a creature</h2>
+          <p class="lead">Tell me what you’d like to see next, or what isn’t working.</p>
+        </div>
         <div class="hello-body">
-          <h2>Let’s make<br />something <em>great.</em></h2>
           <form class="contact-form" data-endpoint="" data-mailto="rohit.dev9155@gmail.com" novalidate>
             <div class="field">
               <label for="cf-name">Name</label>
@@ -101,7 +188,7 @@
               <textarea id="cf-msg" name="message" rows="4" required></textarea>
             </div>
             <div class="form-foot">
-              <button type="submit">Transmit <span aria-hidden="true">↗</span></button>
+              <button type="submit">Send</button>
               <p class="form-status" role="status" aria-live="polite"></p>
             </div>
           </form>

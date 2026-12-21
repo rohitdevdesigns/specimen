@@ -48,7 +48,7 @@ window.SPECIMEN_TREE = [
 
   { id: 'comb-jellies', name: 'Comb jellies', sci: 'Ctenophora', branches: [
     { name: 'With tentacles', sci: 'Tentaculata', specimens: [
-      { id: 'ctenophore', name: 'Comb jelly', sci: 'Cydippida', status: 'drawn', scan: 'ctenophore', zone: 'sunlit', rig: 'comb', brief: 'Egg-shaped body, eight rainbow comb rows and two long fringed tentacles.' },
+      { id: 'comb-jelly', name: 'Comb jelly', sci: 'Cydippida', status: 'drawn', scan: 'comb-jelly', zone: 'sunlit', rig: 'comb', brief: 'Egg-shaped body, eight rainbow comb rows and two long fringed tentacles.' },
       { id: 'venus-girdle', name: 'Venus’s girdle', sci: 'Cestum veneris', status: 'planned', zone: 'sunlit', rig: 'comb', brief: 'A long flat transparent ribbon that undulates, with comb rows along its edge.' },
       { id: 'bloody-belly', name: 'Bloody-belly comb jelly', sci: 'Lampocteis cruentiventer', status: 'planned', zone: 'twilight', rig: 'comb', brief: 'Lobed heart-like shape with an opaque red gut and sparkling combs.' },
     ] },
@@ -120,7 +120,7 @@ window.SPECIMEN_TREE = [
 
   { id: 'fishes', name: 'Fishes, sharks and rays', sci: 'Vertebrata', branches: [
     { name: 'Deep-sea fishes', sci: 'Actinopterygii', specimens: [
-      { id: 'angler', name: 'Anglerfish', sci: 'Lophiiformes', status: 'drawn', scan: 'angler', zone: 'midnight', rig: 'fish', brief: 'Round body, needle teeth and a glowing lure on a rod above the mouth.' },
+      { id: 'anglerfish', name: 'Anglerfish', sci: 'Lophiiformes', status: 'drawn', scan: 'anglerfish', zone: 'midnight', rig: 'fish', brief: 'Round body, needle teeth and a glowing lure on a rod above the mouth.' },
       { id: 'viperfish', name: 'Viperfish', sci: 'Chauliodus sloani', status: 'next', zone: 'twilight', rig: 'fish', brief: 'Slim body, fangs too long to fit in the mouth, rows of light organs along the belly.' },
       { id: 'lanternfish', name: 'Lanternfish', sci: 'Myctophidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Small, big-eyed fish with a scattered pattern of light spots. Works best as a school.' },
       { id: 'hatchetfish', name: 'Marine hatchetfish', sci: 'Sternoptychidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Thin mirror-silver blade of a body, upturned eyes and downward-facing lights.' },
