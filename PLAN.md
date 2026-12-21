@@ -15,6 +15,23 @@ A visitor finds an underwater creature, copies it, and has it moving on their ow
 
 Not started: new creature drawings, individual specimen pages, and the redesign of Our Story and Field Notes.
 
+## Scope: beyond the sea
+
+The library grows past ocean life, in the same design language (glow, scanner tags, the same options):
+
+| Realm | Examples | Status |
+| --- | --- | --- |
+| Ocean life | Medusa, squid, viperfish | 4 drawn, 7 next, 44 planned |
+| Prehistoric | Anomalocaris, megalodon, Tyrannosaurus | 13 planned |
+| Myths and legends | Kraken, leviathan, western dragon, phoenix | 7 planned |
+| Originals | Trench titan, Voltjelly | 7 planned |
+
+**Rights rule.** Only real animals, creatures from public-domain myths, and designs that are our own. No characters owned by others, such as film monsters, game creatures or mascots, and no close look-alikes. People ship this code on their own sites under the MIT licence, so one borrowed character would put them and this repository at legal risk. Giants and pocket companions fill that space with designs nobody else owns.
+
+**New movement.** Land and air bring two new rigs: walking legs (dinosaurs, the trench titan) and a serpent coil (sea serpent, leviathan, eastern dragon). The wing rig covers dragons, pterosaurs and the phoenix.
+
+**This changes the name question.** "Sea creatures" and the `<sea-creature>` tag no longer cover everything. Both are part of the code people paste, so they need settling before version 1 is released. Options: keep `<sea-creature>` and stay ocean-first, or pick a wider name such as `<glow-creature>` or `<creature-scan>`.
+
 ## One file or many?
 
 The library is a single file, about 15 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
@@ -46,5 +63,5 @@ Keep the dark sea, the glow and the live scanner labels. Use the scanner styling
 ## Decisions
 
 - Licence: MIT. Decided.
-- Name: open. "The Super Website" doesn't say what this is. Changing the repository name also changes the link people paste, so settle it before version 1 is released.
+- Name: open, and now wider than the site title. The library name, the tag name and the repository name are all in the code people paste, so settle them before version 1 is released.
 - Is anything missing from the tree, or in the wrong order? Open.

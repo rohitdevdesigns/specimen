@@ -431,8 +431,10 @@ footer { border-top: 1px solid var(--line); color: var(--dim); margin: 0 auto; m
 
 .library-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 48px; align-items: start; }
 .library-side { position: sticky; top: 20px; }
+.tree-realm { margin: 44px 0 6px; font-size: 1rem; font-weight: 500; letter-spacing: 0; color: var(--dim); }
+.tree-realm:first-child { margin-top: 0; }
 .tree-group { border-top: 1px solid var(--line); }
-.tree-group:last-child { border-bottom: 1px solid var(--line); }
+.tree-group:has(+ .tree-realm), .tree-group:last-child { border-bottom: 1px solid var(--line); }
 .tree-group summary {
   display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
   padding: 20px 4px; cursor: pointer; list-style: none;

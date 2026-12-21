@@ -10,7 +10,8 @@
 
   const TREE = window.SPECIMEN_TREE, RIGS = window.SPECIMEN_RIGS;
   const STATUS = { drawn: 'Drawn', next: 'Up next', planned: 'Planned' };
-  const ZONES = { sunlit: 'Sunlit, 0–200 m', twilight: 'Twilight, 200–1,000 m', midnight: 'Midnight, below 1,000 m' };
+  const ZONES = { sunlit: 'Sunlit sea, 0–200 m', twilight: 'Twilight sea, 200–1,000 m', midnight: 'Midnight sea, below 1,000 m', land: 'On land', sky: 'In the air' };
+  const REALMS = { ocean: 'Ocean life', prehistoric: 'Prehistoric', myth: 'Myths and legends', original: 'Originals' };
   const slot = panel.parentElement;
   const phone = matchMedia('(max-width: 900px)');
   const search = document.getElementById('tree-search');
@@ -33,7 +34,15 @@
   const branches = []; // { li, rows }
   const groups = [];   // { d, rows }
 
+  let realm = null;
+  const realmHeads = [];
   for (const g of TREE) {
+    if (g.realm !== realm) {
+      realm = g.realm;
+      const head = el('h2', 'tree-realm', REALMS[realm] || realm);
+      root.append(head);
+      realmHeads.push({ head, realm });
+    }
     const d = el('details', 'tree-group');
     d.id = `group-${g.id}`;
     const sum = el('summary');
@@ -69,7 +78,7 @@
     }
     d.append(ul);
     root.append(d);
-    groups.push({ d, rows: gRows, defaultOpen: d.open });
+    groups.push({ d, rows: gRows, defaultOpen: d.open, realm: g.realm });
   }
 
   /* ---------- detail panel ---------- */
@@ -125,6 +134,7 @@
       g.d.hidden = !any(g.rows);
       g.d.open = active ? true : g.defaultOpen || current.group === g.d;
     }
+    for (const r of realmHeads) r.head.hidden = groups.every((g) => g.realm !== r.realm || g.d.hidden);
     count.textContent = active ? `${shown} of ${rows.length} specimens` : `${rows.length} specimens`;
     empty.hidden = shown > 0;
     // keep the panel on something visible

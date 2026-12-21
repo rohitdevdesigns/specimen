@@ -4,27 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Specimens — The Super Website</title>
-    <meta name="description" content="A growing library of animated underwater creatures. Browse the full tree: what is drawn, what is next and what is planned." />
+    <meta name="description" content="A growing library of animated creatures: ocean life, prehistoric animals, legends and originals. See what is drawn, next and planned." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="The Super Website" />
     <meta property="og:title" content="The specimen tree — The Super Website" />
-    <meta property="og:description" content="A growing library of animated underwater creatures. Browse the full tree: what is drawn, what is next and what is planned." />
+    <meta property="og:description" content="A growing library of animated creatures: ocean life, prehistoric animals, legends and originals. See what is drawn, next and planned." />
     <meta property="og:url" content="https://rohitdevdesigns.github.io/the-super-website/specimens.html" />
     <meta property="og:image" content="https://rohitdevdesigns.github.io/the-super-website/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Make something super." />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="stylesheet" href="styles.css?v=24" />
+    <link rel="stylesheet" href="styles.css?v=25" />
     <script src="sound.js?v=1" defer></script>
     <script src="dive.js?v=1" defer></script>
     <script src="reveal.js?v=2" defer></script>
     <script src="embed.js?v=1" defer></script>
-    <script src="specimens-data.js?v=2" defer></script>
-    <script src="tree.js?v=4" defer></script>
+    <script src="specimens-data.js?v=3" defer></script>
+    <script src="tree.js?v=5" defer></script>
     <script src="sea-creatures.js?v=4" defer></script>
     <script src="scan.js?v=18" defer></script>
   </head>
@@ -53,7 +53,7 @@
       <section class="specimens-hero">
         <p class="eyebrow">Specimen library / in progress</p>
         <h1>The specimen <em>tree.</em></h1>
-        <p>Every underwater creature we plan to draw, sorted by how they are related. Four are ready to copy into your own site. The rest are waiting their turn.</p>
+        <p>Every creature we plan to draw: ocean life first, then prehistoric animals, legends and our own originals. Four are ready to copy into your own site. The rest are waiting their turn.</p>
       </section>
 
       <section class="library" aria-label="Specimen tree">
@@ -64,12 +64,14 @@
             <button type="button" data-status="next" aria-pressed="false">Up next</button>
             <button type="button" data-status="planned" aria-pressed="false">Planned</button>
           </div>
-          <label class="tree-field"><span>Depth</span>
+          <label class="tree-field"><span>Lives</span>
             <select id="tree-zone">
-              <option value="all">Any depth</option>
-              <option value="sunlit">Sunlit, 0–200 m</option>
-              <option value="twilight">Twilight, 200–1,000 m</option>
-              <option value="midnight">Midnight, below 1,000 m</option>
+              <option value="all">Anywhere</option>
+              <option value="sunlit">Sunlit sea, 0–200 m</option>
+              <option value="twilight">Twilight sea, 200–1,000 m</option>
+              <option value="midnight">Midnight sea, below 1,000 m</option>
+              <option value="land">On land</option>
+              <option value="sky">In the air</option>
             </select>
           </label>
           <label class="tree-field tree-search"><span>Search</span>
@@ -101,7 +103,7 @@
                   <button type="button" class="copy" data-copy="panel-snippet">Copy code</button>
                 </div>
                 <dl class="specimen-stats">
-                  <div><dt>Usual depth</dt><dd data-f="zone"></dd></div>
+                  <div><dt>Lives</dt><dd data-f="zone"></dd></div>
                   <div><dt>Animation rig</dt><dd data-f="rig"></dd></div>
                 </dl>
                 <p class="panel-status" data-f="status"></p>
