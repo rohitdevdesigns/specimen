@@ -16,7 +16,7 @@ Size it with CSS. The background is transparent.
 
 | Attribute | Values | What it does |
 | --- | --- | --- |
-| `name` | A creature name, such as `medusa` or `gulper-eel` | Which creature to show. `Specimen.names` lists all 18 |
+| `name` | A creature name, such as `medusa` or `gulper-eel` | Which creature to show. `Specimen.names` lists all 25 |
 | `theme` | `dark` (default), `light` | Match it to the page behind the creature |
 | `color` | Any CSS colour | Tints the creature; leave out for natural colours |
 | `speed` | `0` and up, default `1` | `0` is a still picture |

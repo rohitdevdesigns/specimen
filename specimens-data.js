@@ -68,7 +68,7 @@ window.SPECIMEN_TREE = [
       { realm: 'ocean', id: 'squid', name: 'Squid', sci: 'Teuthida', status: 'drawn', scan: 'squid', zone: 'twilight', rig: 'mantle', brief: 'Long mantle with fins, large ringed eyes, eight arms and two clubbed tentacles.' },
       { realm: 'ocean', id: 'firefly-squid', name: 'Firefly squid', sci: 'Watasenia scintillans', status: 'drawn', scan: 'firefly-squid', zone: 'twilight', rig: 'mantle', brief: 'Small body covered in blue light points, with bright organs at the tips of two arms.' },
       { realm: 'ocean', id: 'giant-squid', name: 'Giant squid', sci: 'Architeuthis dux', status: 'planned', zone: 'twilight', rig: 'mantle', brief: 'Huge eyes, small fins and feeding tentacles far longer than the body.' },
-      { realm: 'ocean', id: 'cuttlefish', name: 'Cuttlefish', sci: 'Sepiida', status: 'planned', zone: 'sunlit', rig: 'mantle', brief: 'Broad body with a skirt fin all the way round, W-shaped pupils and moving skin patterns.' },
+      { realm: 'ocean', id: 'cuttlefish', name: 'Cuttlefish', sci: 'Sepiida', status: 'drawn', scan: 'cuttlefish', zone: 'sunlit', rig: 'mantle', brief: 'Broad body with a skirt fin all the way round, W-shaped pupils and moving skin patterns.' },
     ] },
     { name: 'Octopuses and vampire squid', sci: 'Vampyropoda', specimens: [
       { realm: 'ocean', id: 'vampire-squid', name: 'Vampire squid', sci: 'Vampyroteuthis infernalis', status: 'drawn', scan: 'vampire-squid', zone: 'twilight', rig: 'mantle', brief: 'Dark webbed cloak of arms lined with soft spines, ear-like fins and large pale eyes.' },
@@ -76,11 +76,11 @@ window.SPECIMEN_TREE = [
       { realm: 'ocean', id: 'glass-octopus', name: 'Glass octopus', sci: 'Vitreledonella richardi', status: 'drawn', scan: 'glass-octopus', zone: 'twilight', rig: 'mantle', brief: 'Almost fully transparent, with only the eyes, optic nerves and gut visible.' },
     ] },
     { name: 'Nautiluses', sci: 'Nautilidae', specimens: [
-      { realm: 'ocean', id: 'nautilus', name: 'Chambered nautilus', sci: 'Nautilus pompilius', status: 'planned', zone: 'twilight', rig: 'shell', brief: 'Coiled striped shell, pinhole eye and many small arms without suckers.' },
+      { realm: 'ocean', id: 'nautilus', name: 'Chambered nautilus', sci: 'Nautilus pompilius', status: 'drawn', scan: 'nautilus', zone: 'twilight', rig: 'shell', brief: 'Coiled striped shell, pinhole eye and many small arms without suckers.' },
     ] },
     { name: 'Sea slugs', sci: 'Heterobranchia', specimens: [
-      { realm: 'ocean', id: 'sea-angel', name: 'Sea angel', sci: 'Clione limacina', status: 'planned', zone: 'sunlit', rig: 'wing', brief: 'Tiny clear body with an orange core, rowing with two short wings.' },
-      { realm: 'ocean', id: 'blue-dragon', name: 'Blue dragon', sci: 'Glaucus atlanticus', status: 'planned', zone: 'sunlit', rig: 'radial', brief: 'Blue and silver, floating upside down with fans of finger-like cerata.' },
+      { realm: 'ocean', id: 'sea-angel', name: 'Sea angel', sci: 'Clione limacina', status: 'drawn', scan: 'sea-angel', zone: 'sunlit', rig: 'wing', brief: 'Tiny clear body with an orange core, rowing with two short wings.' },
+      { realm: 'ocean', id: 'blue-dragon', name: 'Blue dragon', sci: 'Glaucus atlanticus', status: 'drawn', scan: 'blue-dragon', zone: 'sunlit', rig: 'radial', brief: 'Blue and silver, floating upside down with fans of finger-like cerata.' },
     ] },
   ] },
 
@@ -128,19 +128,19 @@ window.SPECIMEN_TREE = [
     { name: 'Deep-sea fishes', sci: 'Actinopterygii', specimens: [
       { realm: 'ocean', id: 'anglerfish', name: 'Anglerfish', sci: 'Lophiiformes', status: 'drawn', scan: 'anglerfish', zone: 'midnight', rig: 'fish', brief: 'Round body, needle teeth and a glowing lure on a rod above the mouth.' },
       { realm: 'ocean', id: 'viperfish', name: 'Viperfish', sci: 'Chauliodus sloani', status: 'drawn', scan: 'viperfish', zone: 'twilight', rig: 'fish', brief: 'Slim body, fangs too long to fit in the mouth, rows of light organs along the belly.' },
-      { realm: 'ocean', id: 'lanternfish', name: 'Lanternfish', sci: 'Myctophidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Small, big-eyed fish with a scattered pattern of light spots. Works best as a school.' },
+      { realm: 'ocean', id: 'lanternfish', name: 'Lanternfish', sci: 'Myctophidae', status: 'drawn', scan: 'lanternfish', zone: 'twilight', rig: 'fish', brief: 'Small, big-eyed fish with a scattered pattern of light spots. Works best as a school.' },
       { realm: 'ocean', id: 'hatchetfish', name: 'Marine hatchetfish', sci: 'Sternoptychidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Thin mirror-silver blade of a body, upturned eyes and downward-facing lights.' },
       { realm: 'ocean', id: 'barreleye', name: 'Barreleye', sci: 'Macropinna microstoma', status: 'drawn', scan: 'barreleye', zone: 'twilight', rig: 'fish', brief: 'Transparent dome head with green tubular eyes that rotate inside it.' },
       { realm: 'ocean', id: 'gulper-eel', name: 'Gulper eel', sci: 'Eurypharynx pelecanoides', status: 'drawn', scan: 'gulper-eel', zone: 'midnight', rig: 'fish', brief: 'Enormous balloon mouth on a whip-like body with a glowing tail tip.' },
     ] },
     { name: 'Seahorses and seadragons', sci: 'Syngnathidae', specimens: [
-      { realm: 'ocean', id: 'seahorse', name: 'Seahorse', sci: 'Hippocampus', status: 'planned', zone: 'sunlit', rig: 'fish', brief: 'Upright ridged body, curled tail and a fast fluttering back fin.' },
+      { realm: 'ocean', id: 'seahorse', name: 'Seahorse', sci: 'Hippocampus', status: 'drawn', scan: 'seahorse', zone: 'sunlit', rig: 'fish', brief: 'Upright ridged body, curled tail and a fast fluttering back fin.' },
       { realm: 'ocean', id: 'leafy-seadragon', name: 'Leafy seadragon', sci: 'Phycodurus eques', status: 'planned', zone: 'sunlit', rig: 'fish', brief: 'Seahorse-like body hidden under leaf-shaped lobes that drift with the water.' },
     ] },
     { name: 'Sharks and rays', sci: 'Chondrichthyes', specimens: [
       { realm: 'ocean', id: 'lanternshark', name: 'Lanternshark', sci: 'Etmopterus', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Small dark shark with a softly glowing belly and large green eyes.' },
       { realm: 'ocean', id: 'goblin-shark', name: 'Goblin shark', sci: 'Mitsukurina owstoni', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Long blade-like snout and a jaw that shoots forward to bite.' },
-      { realm: 'ocean', id: 'manta-ray', name: 'Giant manta ray', sci: 'Mobula birostris', status: 'planned', zone: 'sunlit', rig: 'wing', brief: 'Wide triangular wings, two curled head fins and a thin tail.' },
+      { realm: 'ocean', id: 'manta-ray', name: 'Giant manta ray', sci: 'Mobula birostris', status: 'drawn', scan: 'manta-ray', zone: 'sunlit', rig: 'wing', brief: 'Wide triangular wings, two curled head fins and a thin tail.' },
     ] },
   ] },
 

@@ -1,5 +1,5 @@
 /*!
- * Specimen 1.2.1: animated creatures for any website.
+ * Specimen 1.3.0: animated creatures for any website.
  * https://github.com/rohitdevdesigns/specimen
  * MIT License, Copyright (c) 2026 Rohit Kumar
  *
@@ -9,7 +9,7 @@
  *   <specimen-scan name="medusa"></specimen-scan>
  *
  * Attributes (all optional except name)
- *   name    one of 18 creatures, such as medusa, squid or anglerfish. Specimen.names lists them all.
+ *   name    one of 25 creatures, such as medusa, squid or anglerfish. Specimen.names lists them all.
  *   theme   dark (default) | light. Match it to the page behind the creature.
  *   color   any CSS colour; leave out for the natural colours
  *   speed   1 is normal, 0.5 is half speed, 0 is a still picture
@@ -2264,12 +2264,598 @@
     }
   }
 
+  /* ================================================================
+   * BATCH 4 — sea angel, blue dragon, chambered nautilus, cuttlefish,
+   * manta ray, seahorse, lanternfish. Boxes are measured, then set.
+   * ================================================================ */
+
+  // Sea angel: a clear little body with an orange heart, rowing with two wings
+  class SeaAngel {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'CLIONE';
+      this.box = [-1.1, -1.3, 1.05, 1.2];
+      this.specks = Array.from({ length: 30 }, () => ({ y: rand(-0.6, 0.8), u: rand(-1, 1), f: rand(0, TAU) }));
+    }
+
+    beat(t) { return Math.sin(t * 3.2 + this.ph); }
+    half(y) { // body half-width along its length (y from -0.95 head to 1.05 tail)
+      const r = this.r, k = (y + 0.95) / 2;
+      return r * (k < 0.2 ? 0.2 + k * 0.6 : 0.32 * Math.sin(Math.PI * Math.min(1, (k - 0.05) / 0.95)) + 0.02);
+    }
+
+    draw(ctx, t) {
+      const r = this.r, b = this.beat(t), bob = b * 0.04 * r;
+      ctx.save(); ctx.translate(0, -bob);
+      halo(ctx, 0, 0.1 * r, 1.4 * r, 'rgba(150,200,255,0.09)');
+      ctx.lineCap = 'round';
+
+      // two wings (parapodia) rowing up and down, seen from the front
+      for (const side of [-1, 1]) {
+        const lift = b * 0.55;
+        ctx.save(); ctx.translate(side * 0.18 * r, -0.42 * r); ctx.rotate(side * (-0.2 - lift));
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(side * 0.35 * r, -0.32 * r, side * 0.8 * r, -0.2 * r, side * 0.78 * r, 0.04 * r);
+        ctx.bezierCurveTo(side * 0.7 * r, 0.22 * r, side * 0.3 * r, 0.2 * r, 0, 0.08 * r);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(170,215,255,0.14)'; ctx.fill();
+        ctx.shadowColor = 'rgba(170,220,255,0.6)'; ctx.shadowBlur = r * 0.08;
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(210,235,255,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+        ctx.beginPath();
+        for (let i = 1; i < 5; i++) { ctx.moveTo(side * 0.05 * r, 0.03 * r); ctx.quadraticCurveTo(side * 0.35 * r, (-0.15 + i * 0.05) * r, side * (0.55 + i * 0.05) * r, (-0.12 + i * 0.06) * r); }
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(210,235,255,0.25)'; ctx.stroke();
+        ctx.restore();
+      }
+
+      // glassy body
+      ctx.beginPath();
+      for (let y = -0.95; y <= 1.05; y += 0.05) ctx.lineTo(this.half(y), y * r);
+      for (let y = 1.05; y >= -0.95; y -= 0.05) ctx.lineTo(-this.half(y), y * r);
+      ctx.closePath();
+      const gr = ctx.createLinearGradient(0, -0.9 * r, 0, 1 * r);
+      gr.addColorStop(0, 'rgba(210,235,255,0.16)'); gr.addColorStop(1, 'rgba(150,200,255,0.06)');
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.shadowColor = 'rgba(180,220,255,0.6)'; ctx.shadowBlur = r * 0.1;
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(215,235,255,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+      for (const s of this.specks) dot(ctx, s.u * this.half(s.y) * 0.8, s.y * r, 0.7, `rgba(220,240,255,${0.15 + 0.2 * Math.max(0, Math.sin(t + s.f))})`);
+
+      // the orange-red gut glowing in the middle: its signature
+      halo(ctx, 0, 0.15 * r, 0.45 * r, 'rgba(255,120,70,0.28)');
+      ctx.beginPath(); ctx.ellipse(0, 0.12 * r, 0.12 * r, 0.32 * r, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(255,140,80,0.55)'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -0.25 * r, 0.06 * r, 0.1 * r, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(255,170,110,0.45)'; ctx.fill();
+
+      // head with two small horn-like tentacles
+      for (const side of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(side * 0.08 * r, -0.92 * r); ctx.quadraticCurveTo(side * 0.14 * r, -1.08 * r, side * 0.1 * r, -1.13 * r);
+        ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(220,240,255,0.6)'; ctx.stroke();
+        dot(ctx, side * 0.07 * r, -0.78 * r, 1.4, 'rgba(255,180,120,0.8)');
+      }
+      ctx.restore();
+    }
+
+    anchors(t) {
+      const r = this.r, bob = this.beat(t) * 0.04 * r;
+      return [
+        { x: -0.75 * r, y: -0.45 * r - bob - this.beat(t) * 0.3 * r, label: 'PARAPODIUM' },
+        { x: 0, y: 0.12 * r - bob, label: 'GUT' },
+        { x: 0, y: -0.85 * r - bob, label: 'HEAD' },
+        { x: 0.12 * r, y: -1.1 * r - bob, label: 'CEPHALIC-TENTACLE' },
+        { x: 0, y: 0.95 * r - bob, label: 'TAIL' },
+        { x: -0.2 * r, y: 0.5 * r - bob, label: 'BODY-WALL' },
+      ];
+    }
+  }
+
+  // Blue dragon: a small blue-and-silver sea slug floating upside down, fanned with finger-like cerata
+  class BlueDragon {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'GLAUCUS';
+      this.box = [-1.2, -1.1, 1.45, 1.1];
+      // three clusters a side, each a fan of fingers
+      this.clusters = [];
+      for (const side of [-1, 1]) for (const [x, n, len] of [[-0.55, 7, 0.55], [-0.15, 9, 0.7], [0.3, 11, 0.8]]) {
+        this.clusters.push({ side, x, n, len, off: rand(0, TAU) });
+      }
+    }
+
+    spine(k, t) { // k from 0 (head) to 1 (tail tip)
+      const r = this.r;
+      return { x: (-0.95 + k * 2.3) * r, y: Math.sin(k * 3 - t * 1.4 + this.ph) * 0.06 * r * k };
+    }
+
+    draw(ctx, t) {
+      const r = this.r;
+      halo(ctx, 0, 0, 1.7 * r, 'rgba(60,140,255,0.12)');
+      ctx.lineCap = 'round';
+
+      // cerata: fans of fingers, deep blue with pale tips
+      for (const c of this.clusters) {
+        const base = this.spine((c.x + 0.95) / 2.3, t);
+        for (let i = 0; i < c.n; i++) {
+          const spread = (i / (c.n - 1) - 0.5) * 2.1 + Math.sin(t * 1.5 + c.off + i * 0.4) * 0.07;
+          const a = c.side * (Math.PI / 2 + spread * 0.9);
+          const L = c.len * r * (0.6 + 0.4 * Math.sin((i / (c.n - 1)) * Math.PI));
+          const root = { x: base.x, y: base.y + c.side * 0.14 * r };
+          const tip = { x: root.x + Math.cos(a) * L, y: root.y + Math.sin(a) * L };
+          ctx.beginPath(); ctx.moveTo(root.x, root.y);
+          ctx.quadraticCurveTo(root.x + Math.cos(a) * L * 0.5 + Math.sin(t * 2 + i) * 0.03 * r, root.y + Math.sin(a) * L * 0.5, tip.x, tip.y);
+          ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(40,110,255,0.55)'; ctx.stroke();
+          ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(160,210,255,0.6)'; ctx.stroke();
+          dot(ctx, tip.x, tip.y, 1.5, 'rgba(220,240,255,0.85)');
+        }
+      }
+
+      // body: tapering from head to a long thin tail, with silver and blue bands
+      const pts = Array.from({ length: 41 }, (_, i) => this.spine(i / 40, t));
+      const w = (k) => r * (k < 0.12 ? 0.1 + k * 1.2 : 0.25 * (1 - (k - 0.12) / 0.88) ** 1.1 + 0.02);
+      ctx.beginPath();
+      pts.forEach((p, i) => ctx.lineTo(p.x, p.y - w(i / 40)));
+      for (let i = 40; i >= 0; i--) ctx.lineTo(pts[i].x, pts[i].y + w(i / 40));
+      ctx.closePath();
+      const gr = ctx.createLinearGradient(0, -0.2 * r, 0, 0.2 * r);
+      gr.addColorStop(0, 'rgba(70,140,255,0.5)'); gr.addColorStop(0.5, 'rgba(210,230,255,0.45)'); gr.addColorStop(1, 'rgba(70,140,255,0.5)');
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.shadowColor = 'rgba(80,150,255,0.8)'; ctx.shadowBlur = r * 0.12;
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(170,215,255,0.7)'; ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.beginPath(); pts.slice(0, 36).forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(30,80,220,0.7)'; ctx.stroke(); // the dark foot stripe
+
+      // head: two small rhinophores and oral tentacles
+      const h = pts[0];
+      for (const side of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(h.x + 0.05 * r, h.y + side * 0.06 * r); ctx.lineTo(h.x - 0.08 * r, h.y + side * 0.16 * r);
+        ctx.moveTo(h.x, h.y + side * 0.03 * r); ctx.lineTo(h.x - 0.14 * r, h.y + side * 0.07 * r);
+        ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(160,210,255,0.7)'; ctx.stroke();
+      }
+    }
+
+    anchors(t) {
+      const r = this.r, s = (k) => this.spine(k, t);
+      return [
+        { x: s(0).x - 0.1 * r, y: s(0).y - 0.14 * r, label: 'RHINOPHORE' },
+        { x: s(0.55).x, y: s(0.55).y - 0.8 * r, label: 'CERATA' },
+        { ...s(0.3), label: 'FOOT' },
+        { ...s(0.95), label: 'TAIL' },
+        { x: s(0.1).x, y: s(0.1).y + 0.15 * r, label: 'HEAD' },
+        { x: s(0.4).x, y: s(0.4).y + 0.7 * r, label: 'CNIDOSAC' },
+      ];
+    }
+  }
+
+  // Chambered nautilus: a striped spiral shell with a hooded head and a ring of small tentacles
+  class Nautilus {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'NAUTILUS';
+      this.box = [-1.75, -0.6, 0.85, 1];
+      this.end = TAU + Math.PI - 0.25; // the opening faces left, slightly down
+      this.cirri = Array.from({ length: 34 }, (_, i) => ({ a: -0.75 + (1.5 * i) / 33, len: rand(0.45, 0.75), off: rand(0, TAU) }));
+    }
+
+    // logarithmic spiral: radius grows by k per turn
+    spiral(th) { return 0.98 * this.r * Math.exp(0.18 * (th - this.end)); }
+
+    draw(ctx, t) {
+      const r = this.r, jet = Math.sin(t * 1.1 + this.ph), cx = 0.1 * r + jet * 0.04 * r, cy = jet * 0.03 * r;
+      halo(ctx, cx, cy, 1.8 * r, 'rgba(255,190,140,0.08)');
+      ctx.lineCap = 'round';
+
+      // tentacles fanning out of the opening, to the left
+      const op = { x: cx - 0.95 * r, y: cy + 0.25 * r };
+      ctx.beginPath();
+      for (const c of this.cirri) {
+        const a = Math.PI + c.a + Math.sin(t * 1.4 + c.off) * 0.06, L = c.len * r;
+        ctx.moveTo(op.x, op.y);
+        ctx.quadraticCurveTo(op.x + Math.cos(a) * L * 0.5, op.y + Math.sin(a) * L * 0.5 + Math.sin(t * 2 + c.off) * 0.04 * r, op.x + Math.cos(a) * L, op.y + Math.sin(a) * L + 0.1 * r);
+      }
+      ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,220,190,0.4)'; ctx.stroke();
+
+      // shell: the outer whorl, drawn as a spiral band
+      ctx.beginPath();
+      for (let th = (this.end - TAU); th <= this.end; th += 0.05) { const rr = this.spiral(th); ctx.lineTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr); }
+      for (let th = this.end; th >= (this.end - TAU); th -= 0.05) { const rr = this.spiral(th - TAU); ctx.lineTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr); }
+      ctx.closePath();
+      const gr = ctx.createRadialGradient(cx - 0.2 * r, cy - 0.3 * r, 0, cx, cy, r);
+      gr.addColorStop(0, 'rgba(255,240,225,0.4)'); gr.addColorStop(1, 'rgba(230,190,160,0.15)');
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.shadowColor = 'rgba(255,210,170,0.6)'; ctx.shadowBlur = r * 0.15;
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,230,210,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+
+      // tiger stripes curving out from the centre, on the upper half of the shell
+      ctx.beginPath();
+      for (let i = 0; i < 13; i++) {
+        const th0 = (this.end - TAU + 0.3) + i * 0.26;
+        if (Math.sin(th0) > 0.35) continue;
+        for (let k = 0; k <= 10; k++) {
+          const th = th0 + k * 0.035, f = k / 10, rr = lerp(this.spiral(th - TAU), this.spiral(th), f);
+          k ? ctx.lineTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr) : ctx.moveTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr);
+        }
+      }
+      ctx.lineWidth = 0.05 * r; ctx.strokeStyle = 'rgba(190,100,60,0.45)'; ctx.stroke();
+
+      // chambers seen through the shell: septa and the siphuncle, in scanner style
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const th = (this.end - TAU + 0.3) + i * 0.36;
+        const a = this.spiral(th - TAU) * 0.98, b = this.spiral(th) * 0.95;
+        ctx.moveTo(cx + Math.cos(th) * a, cy + Math.sin(th) * a);
+        ctx.quadraticCurveTo(cx + Math.cos(th - 0.25) * (a + b) / 2, cy + Math.sin(th - 0.25) * (a + b) / 2, cx + Math.cos(th) * b, cy + Math.sin(th) * b);
+      }
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,235,215,0.25)'; ctx.stroke();
+      ctx.beginPath();
+      for (let th = (this.end - TAU + 0.3); th <= (this.end - 0.3); th += 0.05) { const rr = (this.spiral(th) + this.spiral(th - TAU)) / 2; ctx.lineTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr); }
+      ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,200,160,0.3)'; ctx.stroke();
+      dot(ctx, cx, cy, 0.04 * r, 'rgba(255,230,210,0.5)'); // umbilicus
+
+      // hood and pinhole eye at the opening
+      ctx.beginPath(); ctx.ellipse(op.x + 0.22 * r, op.y - 0.2 * r, 0.32 * r, 0.24 * r, -0.5, 0, TAU);
+      ctx.fillStyle = 'rgba(255,200,170,0.22)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,220,195,0.55)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(op.x + 0.08 * r, op.y - 0.02 * r, 0.07 * r, 0, TAU);
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,235,220,0.7)'; ctx.stroke();
+      dot(ctx, op.x + 0.08 * r, op.y - 0.02 * r, 1.4, 'rgba(255,255,255,0.9)');
+    }
+
+    anchors(t) {
+      const r = this.r, jet = Math.sin(t * 1.1 + this.ph), cx = 0.1 * r + jet * 0.04 * r, cy = jet * 0.03 * r;
+      return [
+        { x: cx + 0.2 * r, y: cy - 0.85 * r, label: 'SHELL' },
+        { x: cx + 0.5 * r, y: cy + 0.3 * r, label: 'SEPTUM' },
+        { x: cx - 0.3 * r, y: cy + 0.55 * r, label: 'SIPHUNCLE' },
+        { x: cx, y: cy, label: 'UMBILICUS' },
+        { x: cx - 0.75 * r, y: cy - 0.05 * r, label: 'HOOD' },
+        { x: cx - 0.87 * r, y: cy + 0.22 * r, label: 'PINHOLE-EYE' },
+        { x: cx - 1.5 * r, y: cy + 0.35 * r, label: 'CIRRI' },
+      ];
+    }
+  }
+
+  // Cuttlefish, seen from above: rippling skirt fin, W-shaped pupils, waves of colour passing over the skin
+  class Cuttlefish {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'SEPIA';
+      this.box = [-0.8, -1.25, 0.75, 1.5];
+      this.arms = Array.from({ length: 8 }, (_, i) => ({ u: -0.18 + (0.36 * i) / 7, len: rand(0.45, 0.6), off: rand(0, TAU) }));
+      this.spots = Array.from({ length: 80 }, () => ({ u: rand(-0.9, 0.9), v: rand(0.03, 0.97), s: rand(0.8, 2.4) }));
+    }
+
+    half(v) { return this.r * 0.52 * Math.sin(Math.PI * clamp01(v) * 0.92 + 0.12); } // mantle, v 0 (back) to 1 (head end)
+    vy(v) { return this.r * (-1.15 + v * 1.75); }
+
+    draw(ctx, t) {
+      const r = this.r;
+      halo(ctx, 0, -0.2 * r, 1.6 * r, 'rgba(255,190,140,0.08)');
+      ctx.lineCap = 'round';
+
+      // arms and two feeding tentacles, held forward in a cone
+      for (const a of this.arms) {
+        limb(ctx, (k) => ({ x: a.u * r * (1 - k * 0.5) + Math.sin(t * 1.6 + a.off + k * 3) * k * r * 0.04, y: 0.85 * r + k * a.len * r }), 10, (k) => (1 - k) * r * 0.06 + 0.8, (k) => `rgba(255,210,170,${0.5 - 0.3 * k})`);
+      }
+
+      // the skirt fin running all the way round, rippling in waves
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) {
+        const v = i / 60, wave = Math.sin(v * 22 - t * 6) * 0.03 * r;
+        ctx.lineTo(this.half(v) + 0.12 * r + wave, this.vy(v));
+      }
+      for (let i = 60; i >= 0; i--) {
+        const v = i / 60, wave = Math.sin(v * 22 - t * 6 + 1) * 0.03 * r;
+        ctx.lineTo(-this.half(v) - 0.12 * r - wave, this.vy(v));
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,200,160,0.1)'; ctx.fill();
+      ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,220,190,0.45)'; ctx.stroke();
+
+      // mantle
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) { const v = i / 40; ctx.lineTo(this.half(v), this.vy(v)); }
+      for (let i = 40; i >= 0; i--) { const v = i / 40; ctx.lineTo(-this.half(v), this.vy(v)); }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,190,150,0.16)'; ctx.fill();
+      ctx.shadowColor = 'rgba(255,190,150,0.5)'; ctx.shadowBlur = r * 0.12;
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,225,200,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+      // cuttlebone outline inside
+      ctx.beginPath(); ctx.ellipse(0, this.vy(0.45), this.half(0.45) * 0.45, 0.72 * r, 0, 0, TAU);
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,240,225,0.2)'; ctx.stroke();
+
+      // passing-cloud display: dark-light bands sweep down the body over chromatophore spots
+      for (const s of this.spots) {
+        const band = 0.5 + 0.5 * Math.sin(s.v * 9 - t * 3.2 + s.u * 1.5);
+        dot(ctx, s.u * this.half(s.v) * 0.9, this.vy(s.v), s.s * (0.5 + band * 0.7), `rgba(255,${(150 + band * 80) | 0},${(110 + band * 60) | 0},${0.15 + band * 0.4})`);
+      }
+
+      // head with W-shaped pupils
+      ctx.beginPath(); ctx.ellipse(0, 0.72 * r, 0.42 * r, 0.22 * r, 0, 0, TAU);
+      ctx.fillStyle = 'rgba(255,190,150,0.14)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,220,195,0.5)'; ctx.stroke();
+      for (const side of [-1, 1]) {
+        const ex = side * 0.34 * r, ey = 0.66 * r;
+        halo(ctx, ex, ey, 0.15 * r, 'rgba(255,220,160,0.25)');
+        ctx.beginPath(); ctx.ellipse(ex, ey, 0.11 * r, 0.08 * r, 0, 0, TAU);
+        ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,235,210,0.7)'; ctx.stroke();
+        const w = 0.07 * r;
+        ctx.beginPath();
+        ctx.moveTo(ex - w, ey - w * 0.35); ctx.lineTo(ex - w * 0.5, ey + w * 0.35); ctx.lineTo(ex, ey - w * 0.1); ctx.lineTo(ex + w * 0.5, ey + w * 0.35); ctx.lineTo(ex + w, ey - w * 0.35);
+        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();
+      }
+    }
+
+    anchors(t) {
+      const r = this.r;
+      return [
+        { x: this.half(0.3) + 0.12 * r, y: this.vy(0.3), label: 'FIN' },
+        { x: 0, y: this.vy(0.45) - 0.5 * r, label: 'CUTTLEBONE' },
+        { x: -this.half(0.6) * 0.5, y: this.vy(0.6), label: 'CHROMATOPHORE' },
+        { x: 0.34 * r, y: 0.66 * r, label: 'W-PUPIL' },
+        { x: 0, y: this.vy(0.1), label: 'MANTLE' },
+        { x: 0.08 * r, y: 1.3 * r, label: 'ARM' },
+      ];
+    }
+  }
+
+  // Giant manta ray, seen from above: broad flapping wings, curled head fins, pale shoulder patches
+  class MantaRay {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'MOBULA';
+      this.box = [-1.65, -1, 1.65, 1.75];
+    }
+
+    flap(t) { return Math.sin(t * 1.3 + this.ph); }
+    wing(side, t) { // wing tip position: rises and sweeps back on the downstroke
+      const r = this.r, f = this.flap(t);
+      return { x: side * (1.55 - 0.12 * Math.abs(f)) * r, y: (0.15 + f * 0.22) * r };
+    }
+
+    draw(ctx, t) {
+      const r = this.r, f = this.flap(t);
+      halo(ctx, 0, 0.1 * r, 1.9 * r, 'rgba(120,170,255,0.09)');
+      ctx.lineCap = 'round';
+
+      // tail
+      ctx.beginPath(); ctx.moveTo(0, 0.55 * r);
+      ctx.quadraticCurveTo(Math.sin(t * 1.3) * 0.12 * r, 1.15 * r, Math.sin(t * 1.3 + 1) * 0.08 * r, 1.65 * r);
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(170,205,255,0.5)'; ctx.stroke();
+
+      // body and wings as one diamond-like shape
+      const L = this.wing(-1, t), R = this.wing(1, t);
+      ctx.beginPath();
+      ctx.moveTo(-0.32 * r, -0.62 * r);
+      ctx.quadraticCurveTo(-0.9 * r, -0.45 * r - f * 0.08 * r, L.x, L.y);
+      ctx.quadraticCurveTo(-0.85 * r, 0.25 * r + f * 0.1 * r, -0.22 * r, 0.6 * r);
+      ctx.lineTo(0.22 * r, 0.6 * r);
+      ctx.quadraticCurveTo(0.85 * r, 0.25 * r + f * 0.1 * r, R.x, R.y);
+      ctx.quadraticCurveTo(0.9 * r, -0.45 * r - f * 0.08 * r, 0.32 * r, -0.62 * r);
+      ctx.closePath();
+      const gr = ctx.createRadialGradient(0, -0.1 * r, 0, 0, 0, 1.5 * r);
+      gr.addColorStop(0, 'rgba(90,120,190,0.3)'); gr.addColorStop(1, 'rgba(60,90,160,0.12)');
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.shadowColor = 'rgba(140,190,255,0.7)'; ctx.shadowBlur = r * 0.12;
+      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(180,215,255,0.65)'; ctx.stroke(); ctx.shadowBlur = 0;
+
+      // wing rays: faint lines out to the tips
+      ctx.beginPath();
+      for (const side of [-1, 1]) {
+        const tip = this.wing(side, t);
+        for (let i = 1; i < 6; i++) {
+          const k = i / 6;
+          ctx.moveTo(side * 0.3 * r, (-0.3 + k * 0.6) * r);
+          ctx.quadraticCurveTo(side * 0.9 * r, lerp(-0.3, 0.3, k) * r + f * 0.05 * r, lerp(side * 0.9 * r, tip.x, 0.85), lerp((-0.3 + k * 0.6) * r, tip.y, 0.85));
+        }
+      }
+      ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(180,215,255,0.18)'; ctx.stroke();
+
+      // pale shoulder patches
+      for (const side of [-1, 1]) {
+        ctx.beginPath(); ctx.ellipse(side * 0.55 * r, -0.18 * r, 0.28 * r, 0.12 * r, side * -0.5, 0, TAU);
+        ctx.fillStyle = 'rgba(230,240,255,0.16)'; ctx.fill();
+      }
+
+      // curled head fins (cephalic lobes) and eyes on the sides of the head
+      for (const side of [-1, 1]) {
+        const curl = Math.sin(t * 0.9 + this.ph + side) * 0.05 * r;
+        ctx.beginPath();
+        ctx.moveTo(side * 0.3 * r, -0.62 * r);
+        ctx.bezierCurveTo(side * 0.38 * r, -0.85 * r, side * 0.22 * r, -0.95 * r + curl, side * 0.14 * r, -0.82 * r);
+        ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(170,205,255,0.55)'; ctx.stroke();
+        dot(ctx, side * 0.34 * r, -0.55 * r, 1.8, 'rgba(235,245,255,0.9)');
+      }
+      ctx.beginPath(); ctx.moveTo(-0.22 * r, -0.63 * r); ctx.quadraticCurveTo(0, -0.58 * r, 0.22 * r, -0.63 * r);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(200,225,255,0.5)'; ctx.stroke(); // wide mouth
+    }
+
+    anchors(t) {
+      const r = this.r, R = this.wing(1, t);
+      return [
+        { x: -0.22 * r, y: -0.85 * r, label: 'CEPHALIC-FIN' },
+        { x: R.x * 0.85, y: R.y, label: 'PECTORAL-FIN' },
+        { x: -0.55 * r, y: -0.18 * r, label: 'SHOULDER-PATCH' },
+        { x: 0.34 * r, y: -0.55 * r, label: 'EYE' },
+        { x: 0, y: -0.6 * r, label: 'MOUTH' },
+        { x: 0, y: 1.3 * r, label: 'TAIL' },
+      ];
+    }
+  }
+
+  // Seahorse: upright ridged body, tube snout, crown, fluttering back fin and a curled tail
+  class Seahorse {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'HIPPOCAMPUS';
+      this.box = [-0.8, -1.3, 0.5, 1.25];
+    }
+
+    // centre line from the crown (k=0) down to the tail tip (k=1), as points in r units
+    spine(k, t) {
+      const sway = Math.sin(t * 0.8 + this.ph) * 0.04;
+      if (k < 0.62) {
+        const a = k / 0.62; // head, neck and belly: an S-curve
+        return { x: 0.12 * Math.sin(a * Math.PI * 1.25 - 0.4) + sway * a, y: -1.05 + a * 1.75 };
+      }
+      const a = (k - 0.62) / 0.38, ang = a * 4.2 + 0.2; // tail curls forward into a spiral
+      const rr = 0.42 * (1 - a * 0.78);
+      return { x: 0.05 + sway - 0.42 + Math.cos(ang) * rr, y: 0.7 + Math.sin(ang) * rr * 1.05 };
+    }
+    width(k) { return k < 0.1 ? 0.13 : k < 0.2 ? 0.09 : k < 0.62 ? 0.12 + 0.13 * Math.sin(((k - 0.2) / 0.42) * Math.PI) : 0.11 * (1 - (k - 0.62) / 0.38) + 0.015; }
+
+    draw(ctx, t) {
+      const r = this.r, P = (p) => [p.x * r, p.y * r];
+      halo(ctx, 0, 0, 1.6 * r, 'rgba(255,200,120,0.08)');
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+      const N = 70, pts = Array.from({ length: N + 1 }, (_, i) => this.spine(i / N, t));
+      // body outline from the spine, offset to each side
+      const side = (sgn) => pts.map((p, i) => {
+        const n = normalAt(pts, i), w = this.width(i / N);
+        return [(p.x + n.x * w * sgn) * r, (p.y + n.y * w * sgn) * r];
+      });
+      const A = side(1), B = side(-1);
+      ctx.beginPath();
+      A.forEach((q, i) => (i ? ctx.lineTo(...q) : ctx.moveTo(...q)));
+      for (let i = B.length - 1; i >= 0; i--) ctx.lineTo(...B[i]);
+      ctx.closePath();
+      const gr = ctx.createLinearGradient(-0.4 * r, -1 * r, 0.4 * r, 1 * r);
+      gr.addColorStop(0, 'rgba(255,215,140,0.35)'); gr.addColorStop(1, 'rgba(255,160,90,0.18)');
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.shadowColor = 'rgba(255,200,120,0.6)'; ctx.shadowBlur = r * 0.12;
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,225,170,0.65)'; ctx.stroke(); ctx.shadowBlur = 0;
+
+      // bony rings across the body and tail
+      ctx.beginPath();
+      for (let i = 8; i < N - 2; i += 3) { ctx.moveTo(...A[i]); ctx.lineTo(...B[i]); }
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,230,180,0.28)'; ctx.stroke();
+      for (let i = 8; i < N - 4; i += 3) dot(ctx, ...A[i], 1, 'rgba(255,235,190,0.45)'); // small spines
+
+      // head: long tube snout pointing forward (left), eye and crown
+      const h = P(pts[3]);
+      ctx.beginPath();
+      ctx.moveTo(h[0] - 0.05 * r, h[1] - 0.04 * r); ctx.lineTo(h[0] - 0.55 * r, h[1] + 0.06 * r);
+      ctx.lineTo(h[0] - 0.55 * r, h[1] + 0.13 * r); ctx.lineTo(h[0] - 0.05 * r, h[1] + 0.12 * r);
+      ctx.fillStyle = 'rgba(255,210,150,0.25)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,225,175,0.6)'; ctx.stroke();
+      halo(ctx, h[0] - 0.02 * r, h[1] + 0.01 * r, 0.1 * r, 'rgba(255,230,170,0.3)');
+      ctx.beginPath(); ctx.arc(h[0] - 0.02 * r, h[1] + 0.01 * r, 0.05 * r, 0, TAU);
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,240,210,0.8)'; ctx.stroke();
+      const c = P(pts[0]);
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) { ctx.moveTo(c[0] + (i - 2) * 0.04 * r, c[1] + 0.02 * r); ctx.lineTo(c[0] + (i - 2) * 0.05 * r, c[1] - (0.08 + (i % 2) * 0.05) * r); }
+      ctx.lineWidth = 1.2; ctx.stroke();
+
+      // dorsal fin on the back, fluttering fast
+      const d0 = A[30], d1 = A[42];
+      ctx.beginPath();
+      for (let i = 0; i <= 10; i++) {
+        const k = i / 10, x = lerp(d0[0], d1[0], k), y = lerp(d0[1], d1[1], k);
+        const out = 0.2 * r * Math.sin(Math.PI * k) * (0.75 + 0.25 * Math.sin(t * 18 + k * 6));
+        ctx.moveTo(x, y); ctx.lineTo(x + out, y - out * 0.15);
+      }
+      ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,230,180,0.5)'; ctx.stroke();
+      // small pectoral fin behind the head
+      const pf = A[12];
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) { ctx.moveTo(...pf); ctx.lineTo(pf[0] + (0.1 + i * 0.02) * r, pf[1] + (i - 1) * 0.04 * r + Math.sin(t * 15 + i) * 0.01 * r); }
+      ctx.stroke();
+    }
+
+    anchors(t) {
+      const r = this.r, p = (k) => { const q = this.spine(k, t); return { x: q.x * r, y: q.y * r }; }, h = p(3 / 70);
+      return [
+        { x: h.x - 0.5 * r, y: h.y + 0.1 * r, label: 'SNOUT' },
+        { ...p(0), label: 'CORONET' },
+        { x: h.x - 0.02 * r, y: h.y + 0.01 * r, label: 'EYE' },
+        { x: p(0.5).x + 0.3 * r, y: p(0.5).y, label: 'DORSAL-FIN' },
+        { x: p(0.45).x - 0.2 * r, y: p(0.45).y, label: 'BROOD-POUCH' },
+        { ...p(0.35), label: 'BONY-RINGS' },
+        { ...p(0.9), label: 'PREHENSILE-TAIL' },
+      ];
+    }
+  }
+
+  // Lanternfish: a small school of big-eyed fish, each dotted with rows of blue-green photophores
+  class Lanternfish {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'MYCTOPHIDAE';
+      this.box = [-1.5, -1, 1.65, 1.05];
+      // the lead fish first, then four behind it in loose formation
+      this.school = [
+        { x: -0.15, y: 0, s: 1, off: 0 },
+        { x: 0.75, y: -0.7, s: 0.6, off: 1.3 },
+        { x: 0.95, y: 0.45, s: 0.55, off: 2.1 },
+        { x: -1.0, y: -0.75, s: 0.45, off: 3.4 },
+        { x: -0.85, y: 0.8, s: 0.5, off: 4.2 },
+      ];
+    }
+
+    fish(ctx, f, t) {
+      const r = this.r * 0.75 * f.s, x0 = (f.x + Math.sin(t * 0.6 + f.off) * 0.06) * this.r, y0 = (f.y + Math.sin(t * 0.8 + f.off) * 0.05) * this.r;
+      const wag = Math.sin(t * 3 + f.off) * 0.12, back = f.s < 1 ? 0.6 : 1;
+      const Q = (x, y) => [x0 + x * r, y0 + (y + wag * Math.max(0, x - 0.2) * 0.5) * r];
+      // tail
+      ctx.beginPath(); ctx.moveTo(...Q(0.95, 0));
+      ctx.lineTo(...Q(1.3, -0.25)); ctx.quadraticCurveTo(...Q(1.18, 0), ...Q(1.3, 0.25)); ctx.closePath();
+      ctx.fillStyle = `rgba(140,190,255,${0.08 * back})`; ctx.fill();
+      ctx.lineWidth = 0.9; ctx.strokeStyle = `rgba(180,215,255,${0.45 * back})`; ctx.stroke();
+      // body: blunt head, tapering tail
+      ctx.beginPath();
+      ctx.moveTo(...Q(-0.95, 0));
+      ctx.bezierCurveTo(...Q(-0.9, -0.32), ...Q(0.1, -0.33), ...Q(0.95, -0.06));
+      ctx.lineTo(...Q(0.95, 0.06));
+      ctx.bezierCurveTo(...Q(0.1, 0.3), ...Q(-0.85, 0.3), ...Q(-0.95, 0));
+      ctx.fillStyle = `rgba(100,140,210,${0.2 * back})`; ctx.fill();
+      ctx.shadowColor = 'rgba(140,200,255,0.6)'; ctx.shadowBlur = r * 0.1;
+      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(190,220,255,${0.6 * back})`; ctx.stroke(); ctx.shadowBlur = 0;
+      // big eye
+      const e = Q(-0.68, -0.06);
+      halo(ctx, ...e, 0.16 * r, `rgba(150,220,255,${0.3 * back})`);
+      ctx.beginPath(); ctx.arc(...e, 0.11 * r, 0, TAU);
+      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(220,240,255,${0.8 * back})`; ctx.stroke();
+      dot(ctx, ...e, Math.max(1, 0.04 * r), `rgba(255,255,255,${0.9 * back})`);
+      // rows of photophores along belly and flank, flickering in sequence
+      for (const [row, yy] of [[0, 0.2], [1, 0.12], [2, 0.02]]) {
+        for (let i = 0; i < 9; i++) {
+          const x = -0.55 + i * 0.16 - row * 0.05;
+          if (x > 0.85) continue;
+          const a = 0.3 + 0.7 * Math.max(0, Math.sin(t * 3 - i * 0.6 + f.off + row)) ** 2;
+          const p = Q(x, yy - (row === 2 ? 0.02 * i : 0));
+          if (a > 0.7) halo(ctx, ...p, 0.07 * r, `rgba(60,255,200,${0.4 * a * back})`);
+          dot(ctx, ...p, Math.max(0.8, 0.025 * r), `rgba(120,255,220,${a * back})`);
+        }
+      }
+      return { eye: e, light: Q(0.1, 0.2), tail: Q(1.2, 0), body: Q(0.2, -0.15) };
+    }
+
+    draw(ctx, t) {
+      halo(ctx, 0, 0, 1.8 * this.r, 'rgba(60,200,180,0.06)');
+      for (let i = this.school.length - 1; i >= 0; i--) this.fish(ctx, this.school[i], t);
+    }
+
+    anchors(t) {
+      const r = this.r, f = this.school[0], x0 = (f.x + Math.sin(t * 0.6) * 0.06) * r, y0 = (f.y + Math.sin(t * 0.8) * 0.05) * r, s = 0.75 * r;
+      const f2 = this.school[1], x2 = (f2.x + Math.sin(t * 0.6 + f2.off) * 0.06) * r, y2 = (f2.y + Math.sin(t * 0.8 + f2.off) * 0.05) * r;
+      return [
+        { x: x0 - 0.68 * s, y: y0 - 0.06 * s, label: 'EYE' },
+        { x: x0 + 0.1 * s, y: y0 + 0.2 * s, label: 'PHOTOPHORE' },
+        { x: x0 + 1.2 * s, y: y0, label: 'CAUDAL-FIN' },
+        { x: x0 + 0.2 * s, y: y0 - 0.15 * s, label: 'LATERAL-LINE' },
+        { x: x2, y: y2, label: 'SCHOOL' },
+        { x: x0 - 0.9 * s, y: y0, label: 'SNOUT' },
+      ];
+    }
+  }
+
   const species = {
     medusa: Medusa, 'moon-jelly': MoonJelly, 'lions-mane': LionsMane, atolla: AtollaJelly, 'crystal-jelly': CrystalJelly,
     'giant-siphonophore': GiantSiphonophore, 'man-o-war': ManOWar,
     'comb-jelly': CombJelly, beroe: Beroe,
-    squid: Squid, 'firefly-squid': FireflySquid, 'vampire-squid': VampireSquid, 'dumbo-octopus': DumboOctopus, 'glass-octopus': GlassOctopus,
-    anglerfish: Anglerfish, viperfish: Viperfish, barreleye: Barreleye, 'gulper-eel': GulperEel,
+    squid: Squid, 'firefly-squid': FireflySquid, cuttlefish: Cuttlefish, 'vampire-squid': VampireSquid, 'dumbo-octopus': DumboOctopus, 'glass-octopus': GlassOctopus, nautilus: Nautilus,
+    'sea-angel': SeaAngel, 'blue-dragon': BlueDragon,
+    anglerfish: Anglerfish, viperfish: Viperfish, barreleye: Barreleye, 'gulper-eel': GulperEel, lanternfish: Lanternfish, seahorse: Seahorse, 'manta-ray': MantaRay,
   };
 
   /* ================================================================
@@ -2671,6 +3257,6 @@
     return el;
   }
 
-  window.Specimen = { version: '1.2.1', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
+  window.Specimen = { version: '1.3.0', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
   customElements.define('specimen-scan', SpecimenScan);
 })();

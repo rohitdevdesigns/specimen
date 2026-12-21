@@ -21,7 +21,7 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 
 | Realm | Examples | Status |
 | --- | --- | --- |
-| Ocean life | Medusa, squid, viperfish | 18 drawn, 37 planned |
+| Ocean life | Medusa, squid, viperfish | 25 drawn, 30 planned |
 | Prehistoric | Anomalocaris, megalodon, Tyrannosaurus | 13 planned |
 | Myths and legends | Kraken, leviathan, western dragon, phoenix | 7 planned |
 | Originals | Trench titan, Voltjelly | 7 planned |
@@ -34,7 +34,7 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 
 ## One file or many?
 
-The library is a single file, about 31 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
+The library is a single file, about 38 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
 
 New creatures should share movement with existing ones (the rigs listed in `specimens-data.js`). That is what makes 55 of them realistic.
 
@@ -57,6 +57,7 @@ Keep the dark sea, the glow and the live scanner labels. Use the scanner styling
 1. **Release version 1**: merge to `main`, then tag `v1.0.0`. The code on the front page only works for other people after both.
 2. **Next batch**: done in 1.1.0: moon jelly, giant siphonophore, beroe, firefly squid, vampire squid, dumbo octopus, viperfish.
    Batch 3, in 1.2.0: Atolla, crystal jelly, lion's mane, man o' war, glass octopus, barreleye, gulper eel.
+   Batch 4, in 1.3.0: sea angel, blue dragon, chambered nautilus, cuttlefish, manta ray, seahorse, lanternfish.
 3. **Specimen pages**, one per drawn creature.
 4. **Rework** Our Story into About, and Field Notes into release notes.
 5. **Everything else**, in small batches, ordered by what people ask for.
