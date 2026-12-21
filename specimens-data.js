@@ -34,12 +34,12 @@ window.SPECIMEN_TREE = [
   { realm: 'ocean', id: 'cnidarians', name: 'Jellyfish, corals and relatives', sci: 'Cnidaria', branches: [
     { name: 'True jellyfish', sci: 'Scyphozoa', specimens: [
       { realm: 'ocean', id: 'medusa', name: 'Medusa', sci: 'Medusozoa', status: 'drawn', scan: 'medusa', zone: 'twilight', rig: 'bell', brief: 'A generic jellyfish: translucent bell, scalloped margin, frilled oral arms and beaded tentacles.' },
-      { realm: 'ocean', id: 'moon-jelly', name: 'Moon jelly', sci: 'Aurelia aurita', status: 'next', zone: 'sunlit', rig: 'bell', brief: 'Flat saucer bell, four horseshoe gonads seen from above, and a short fine fringe.' },
+      { realm: 'ocean', id: 'moon-jelly', name: 'Moon jelly', sci: 'Aurelia aurita', status: 'drawn', scan: 'moon-jelly', zone: 'sunlit', rig: 'bell', brief: 'Flat saucer bell, four horseshoe gonads seen from above, and a short fine fringe.' },
       { realm: 'ocean', id: 'lions-mane', name: 'Lion’s mane jelly', sci: 'Cyanea capillata', status: 'planned', zone: 'sunlit', rig: 'bell', brief: 'Eight-lobed bell over a dense mass of very long, hair-like tentacles.' },
       { realm: 'ocean', id: 'atolla', name: 'Atolla jelly', sci: 'Atolla wyvillei', status: 'planned', zone: 'midnight', rig: 'bell', brief: 'Deep red crown bell with one extra-long tentacle and a spinning ring of blue alarm light.' },
     ] },
     { name: 'Hydrozoans', sci: 'Hydrozoa', specimens: [
-      { realm: 'ocean', id: 'giant-siphonophore', name: 'Giant siphonophore', sci: 'Praya dubia', status: 'next', zone: 'twilight', rig: 'chain', brief: 'A rope-like colony of repeated units, two swimming bells in front, trailing stinging threads.' },
+      { realm: 'ocean', id: 'giant-siphonophore', name: 'Giant siphonophore', sci: 'Praya dubia', status: 'drawn', scan: 'giant-siphonophore', zone: 'twilight', rig: 'chain', brief: 'A rope-like colony of repeated units, two swimming bells in front, trailing stinging threads.' },
       { realm: 'ocean', id: 'man-o-war', name: 'Portuguese man o’ war', sci: 'Physalia physalis', status: 'planned', zone: 'sunlit', rig: 'chain', brief: 'Gas-filled float with a pink crest, blue coiled tentacles hanging below the surface.' },
       { realm: 'ocean', id: 'crystal-jelly', name: 'Crystal jelly', sci: 'Aequorea victoria', status: 'planned', zone: 'sunlit', rig: 'bell', brief: 'Glass-clear bell, many straight radial canals, green points of light around the rim.' },
     ] },
@@ -59,20 +59,20 @@ window.SPECIMEN_TREE = [
       { realm: 'ocean', id: 'bloody-belly', name: 'Bloody-belly comb jelly', sci: 'Lampocteis cruentiventer', status: 'planned', zone: 'twilight', rig: 'comb', brief: 'Lobed heart-like shape with an opaque red gut and sparkling combs.' },
     ] },
     { name: 'Without tentacles', sci: 'Nuda', specimens: [
-      { realm: 'ocean', id: 'beroe', name: 'Beroe', sci: 'Beroe', status: 'next', zone: 'sunlit', rig: 'comb', brief: 'Open sack with a very wide mouth, no tentacles, branching canals between the comb rows.' },
+      { realm: 'ocean', id: 'beroe', name: 'Beroe', sci: 'Beroe', status: 'drawn', scan: 'beroe', zone: 'sunlit', rig: 'comb', brief: 'Open sack with a very wide mouth, no tentacles, branching canals between the comb rows.' },
     ] },
   ] },
 
   { realm: 'ocean', id: 'molluscs', name: 'Squid, octopuses and sea slugs', sci: 'Mollusca', branches: [
     { name: 'Squid and cuttlefish', sci: 'Decapodiformes', specimens: [
       { realm: 'ocean', id: 'squid', name: 'Squid', sci: 'Teuthida', status: 'drawn', scan: 'squid', zone: 'twilight', rig: 'mantle', brief: 'Long mantle with fins, large ringed eyes, eight arms and two clubbed tentacles.' },
-      { realm: 'ocean', id: 'firefly-squid', name: 'Firefly squid', sci: 'Watasenia scintillans', status: 'next', zone: 'twilight', rig: 'mantle', brief: 'Small body covered in blue light points, with bright organs at the tips of two arms.' },
+      { realm: 'ocean', id: 'firefly-squid', name: 'Firefly squid', sci: 'Watasenia scintillans', status: 'drawn', scan: 'firefly-squid', zone: 'twilight', rig: 'mantle', brief: 'Small body covered in blue light points, with bright organs at the tips of two arms.' },
       { realm: 'ocean', id: 'giant-squid', name: 'Giant squid', sci: 'Architeuthis dux', status: 'planned', zone: 'twilight', rig: 'mantle', brief: 'Huge eyes, small fins and feeding tentacles far longer than the body.' },
       { realm: 'ocean', id: 'cuttlefish', name: 'Cuttlefish', sci: 'Sepiida', status: 'planned', zone: 'sunlit', rig: 'mantle', brief: 'Broad body with a skirt fin all the way round, W-shaped pupils and moving skin patterns.' },
     ] },
     { name: 'Octopuses and vampire squid', sci: 'Vampyropoda', specimens: [
-      { realm: 'ocean', id: 'vampire-squid', name: 'Vampire squid', sci: 'Vampyroteuthis infernalis', status: 'next', zone: 'twilight', rig: 'mantle', brief: 'Dark webbed cloak of arms lined with soft spines, ear-like fins and large pale eyes.' },
-      { realm: 'ocean', id: 'dumbo-octopus', name: 'Dumbo octopus', sci: 'Grimpoteuthis', status: 'next', zone: 'midnight', rig: 'mantle', brief: 'Round body, two flapping ear fins and a short umbrella of webbed arms.' },
+      { realm: 'ocean', id: 'vampire-squid', name: 'Vampire squid', sci: 'Vampyroteuthis infernalis', status: 'drawn', scan: 'vampire-squid', zone: 'twilight', rig: 'mantle', brief: 'Dark webbed cloak of arms lined with soft spines, ear-like fins and large pale eyes.' },
+      { realm: 'ocean', id: 'dumbo-octopus', name: 'Dumbo octopus', sci: 'Grimpoteuthis', status: 'drawn', scan: 'dumbo-octopus', zone: 'midnight', rig: 'mantle', brief: 'Round body, two flapping ear fins and a short umbrella of webbed arms.' },
       { realm: 'ocean', id: 'glass-octopus', name: 'Glass octopus', sci: 'Vitreledonella richardi', status: 'planned', zone: 'twilight', rig: 'mantle', brief: 'Almost fully transparent, with only the eyes, optic nerves and gut visible.' },
     ] },
     { name: 'Nautiluses', sci: 'Nautilidae', specimens: [
@@ -127,7 +127,7 @@ window.SPECIMEN_TREE = [
   { realm: 'ocean', id: 'fishes', name: 'Fishes, sharks and rays', sci: 'Vertebrata', branches: [
     { name: 'Deep-sea fishes', sci: 'Actinopterygii', specimens: [
       { realm: 'ocean', id: 'anglerfish', name: 'Anglerfish', sci: 'Lophiiformes', status: 'drawn', scan: 'anglerfish', zone: 'midnight', rig: 'fish', brief: 'Round body, needle teeth and a glowing lure on a rod above the mouth.' },
-      { realm: 'ocean', id: 'viperfish', name: 'Viperfish', sci: 'Chauliodus sloani', status: 'next', zone: 'twilight', rig: 'fish', brief: 'Slim body, fangs too long to fit in the mouth, rows of light organs along the belly.' },
+      { realm: 'ocean', id: 'viperfish', name: 'Viperfish', sci: 'Chauliodus sloani', status: 'drawn', scan: 'viperfish', zone: 'twilight', rig: 'fish', brief: 'Slim body, fangs too long to fit in the mouth, rows of light organs along the belly.' },
       { realm: 'ocean', id: 'lanternfish', name: 'Lanternfish', sci: 'Myctophidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Small, big-eyed fish with a scattered pattern of light spots. Works best as a school.' },
       { realm: 'ocean', id: 'hatchetfish', name: 'Marine hatchetfish', sci: 'Sternoptychidae', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Thin mirror-silver blade of a body, upturned eyes and downward-facing lights.' },
       { realm: 'ocean', id: 'barreleye', name: 'Barreleye', sci: 'Macropinna microstoma', status: 'planned', zone: 'twilight', rig: 'fish', brief: 'Transparent dome head with green tubular eyes that rotate inside it.' },

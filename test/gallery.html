@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Gallery: every creature</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap" />
+<script src="../specimen-scan.js" async></script>
+<style>
+  body { margin: 0; background: #000; color: #9fb0cc; font: 13px ui-monospace, monospace; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px; }
+  figure { margin: 0; } figcaption { padding: 6px 10px; }
+  specimen-scan { width: 100%; height: 380px; }
+</style>
+<main id="g"></main>
+<script>
+  addEventListener('load', () => {
+    const g = document.getElementById('g');
+    for (const name of Specimen.names) {
+      const f = document.createElement('figure');
+      f.innerHTML = `<specimen-scan name="${name}" background="sea" parts="on"></specimen-scan><figcaption>${name}</figcaption>`;
+      g.append(f);
+    }
+  });
+</script>

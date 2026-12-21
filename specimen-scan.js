@@ -1,5 +1,5 @@
 /*!
- * Specimen 1.0.0: animated creatures for any website.
+ * Specimen 1.1.0: animated creatures for any website.
  * https://github.com/rohitdevdesigns/specimen
  * MIT License, Copyright (c) 2026 Rohit Kumar
  *
@@ -9,7 +9,8 @@
  *   <specimen-scan name="medusa"></specimen-scan>
  *
  * Attributes (all optional except name)
- *   name    medusa | squid | comb-jelly | anglerfish
+ *   name    medusa, moon-jelly, giant-siphonophore, comb-jelly, beroe, squid, firefly-squid,
+ *           vampire-squid, dumbo-octopus, anglerfish, viperfish. Specimen.names lists them.
  *   theme   dark (default) | light. Match it to the page behind the creature.
  *   color   any CSS colour; leave out for the natural colours
  *   speed   1 is normal, 0.5 is half speed, 0 is a still picture
@@ -847,7 +848,713 @@
     }
   }
 
-  const species = { medusa: Medusa, squid: Squid, 'comb-jelly': CombJelly, anglerfish: Anglerfish };
+  /* ================================================================
+   * BATCH 2 — moon jelly, giant siphonophore, beroe, firefly squid,
+   * vampire squid, dumbo octopus, viperfish. Same units: r, box in r.
+   * ================================================================ */
+
+  class MoonJelly {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'AURELIA';
+      this.box = [-1.6, -1.05, 1.6, 1.55];
+      this.fringe = Array.from({ length: 96 }, (_, i) => ({ u: -1 + (2 * i) / 95, len: rand(0.16, 0.34), off: rand(0, TAU) }));
+      this.arms = [-0.16, -0.05, 0.05, 0.16].map((u) => ({ u, len: rand(0.75, 1), off: rand(0, TAU) }));
+      this.motes = Array.from({ length: 40 }, () => ({ u: rand(-1, 1), v: rand(0.1, 0.9), f: rand(0, TAU) }));
+    }
+
+    geo(t) {
+      const p = Math.sin(t * 1.3 + this.ph), r = this.r;
+      return { p, rx: r * 1.35 * (1 + 0.07 * p), ry: r * 0.52 * (1 - 0.1 * p), y0: 0 };
+    }
+
+    rimPt(u, g) { return { x: u * g.rx, y: g.y0 + Math.sqrt(Math.max(0, 1 - u * u)) * g.ry * 0.16 }; }
+
+    armPt(a, k, t, g) {
+      const r = this.r;
+      return { x: a.u * g.rx * 1.3 + Math.sin(t * 1.1 + a.off + k * 3) * k * r * 0.22, y: g.y0 + r * 0.1 + k * a.len * r };
+    }
+
+    gonads(t, g) {
+      // four horseshoes on the bell, drawn in perspective around the centre
+      return [0, 1, 2, 3].map((i) => {
+        const a = (i / 4) * TAU + Math.PI / 4 + t * 0.05;
+        return { x: Math.cos(a) * g.rx * 0.33, y: g.y0 - g.ry * 0.5 + Math.sin(a) * g.ry * 0.28, a, front: Math.sin(a) > 0 };
+      });
+    }
+
+    draw(ctx, t) {
+      const r = this.r, g = this.geo(t), { rx, ry, y0 } = g;
+      halo(ctx, 0, y0 - ry * 0.3, r * 2.4, 'rgba(120,140,255,0.13)');
+      ctx.lineCap = 'round';
+
+      // oral arms: short frilled ribbons under the centre
+      for (const a of this.arms) {
+        const pts = limb(ctx, (k) => this.armPt(a, k, t, g), 18, (k) => (1 - k) * r * 0.08 + 0.8, (k) => `rgba(220,215,255,${0.45 - k * 0.3})`);
+        ctx.beginPath();
+        for (let i = 2; i < pts.length; i += 2) {
+          const n = normalAt(pts, i), f = (1 - i / pts.length) * r * 0.09 * (0.6 + 0.4 * Math.sin(i * 1.7 + t * 3 + a.off));
+          ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i].x + n.x * f, pts[i].y + n.y * f + f * 0.4);
+          ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i].x - n.x * f, pts[i].y - n.y * f + f * 0.4);
+        }
+        ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(230,215,255,0.25)'; ctx.stroke();
+      }
+
+      // marginal fringe: a curtain of very fine short tentacles
+      ctx.beginPath();
+      for (const f of this.fringe) {
+        const b = this.rimPt(f.u, g), L = f.len * r;
+        ctx.moveTo(b.x, b.y);
+        ctx.quadraticCurveTo(b.x + Math.sin(t * 2 + f.off) * L * 0.3, b.y + L * 0.5, b.x + f.u * L * 0.25 + Math.sin(t * 1.6 + f.off) * L * 0.35, b.y + L);
+      }
+      ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(200,215,255,0.32)'; ctx.stroke();
+
+      // bell: a wide shallow saucer
+      ctx.beginPath();
+      ctx.ellipse(0, y0, rx, ry, 0, Math.PI, 0);
+      ctx.ellipse(0, y0, rx, ry * 0.16, 0, 0, Math.PI);
+      const gr = ctx.createRadialGradient(0, y0 - ry * 0.6, 0, 0, y0 - ry * 0.3, rx);
+      gr.addColorStop(0, 'rgba(235,240,255,0.42)');
+      gr.addColorStop(0.5, 'rgba(170,185,255,0.2)');
+      gr.addColorStop(1, 'rgba(110,110,255,0.07)');
+      ctx.shadowColor = 'rgba(150,175,255,0.6)'; ctx.shadowBlur = r * 0.3;
+      ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(220,232,255,0.45)'; ctx.stroke();
+
+      // branching radial canals, seen across the top of the bell
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * TAU + t * 0.05, ex = Math.cos(a), ey = Math.sin(a);
+        const sx = ex * rx * 0.18, sy = y0 - ry * 0.5 + ey * ry * 0.14, tx = ex * rx * 0.97, ty = y0 - ry * 0.5 + ey * ry * 0.6;
+        const top = y0 - Math.sqrt(Math.max(0, 1 - ex * ex)) * ry; // stay on the dome
+        const fy = Math.min(ty, y0), my = Math.max(top, (sy + fy) / 2);
+        ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + tx) / 2, my, tx, fy);
+        if (i % 2) { // adradial canals fork near the rim
+          ctx.moveTo(lerp(sx, tx, 0.6), lerp(sy, fy, 0.6)); ctx.lineTo(tx + ey * rx * 0.06, fy);
+          ctx.moveTo(lerp(sx, tx, 0.6), lerp(sy, fy, 0.6)); ctx.lineTo(tx - ey * rx * 0.06, fy);
+        }
+      }
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(235,240,255,0.2)'; ctx.stroke();
+
+      // ring canal and rhopalia
+      ctx.beginPath(); ctx.ellipse(0, y0, rx * 0.98, ry * 0.15, 0, 0, TAU);
+      ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const u = Math.cos((i / 8) * TAU + 0.2), p = this.rimPt(u, g);
+        dot(ctx, p.x, p.y, 1.6, `rgba(170,255,255,${0.45 + 0.5 * Math.max(0, Math.sin(t * 2.5 + i))})`);
+      }
+
+      // the four horseshoe gonads: the moon jelly's signature
+      for (const s of this.gonads(t, g)) {
+        const back = s.front ? 1 : 0.55;
+        halo(ctx, s.x, s.y, rx * 0.17, `rgba(255,140,220,${0.2 * back})`);
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y, rx * 0.1, ry * 0.22, 0, s.a + 0.85, s.a + TAU - 0.85);
+        ctx.lineWidth = 5; ctx.strokeStyle = `rgba(255,140,225,${0.28 * back})`; ctx.stroke();
+        ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(255,225,250,${0.7 * back})`; ctx.stroke();
+      }
+      dot(ctx, 0, y0 - ry * 0.5, r * 0.05, 'rgba(240,230,255,0.4)'); // mouth seen through the bell
+
+      for (const m of this.motes) {
+        const a = 0.12 + 0.5 * Math.max(0, Math.sin(t * 1.6 + m.f));
+        dot(ctx, m.u * rx * 0.85 * Math.sqrt(1 - m.v * m.v), y0 - m.v * ry * 0.85, 0.9, `rgba(210,240,255,${a})`);
+      }
+    }
+
+    anchors(t) {
+      const r = this.r, g = this.geo(t), { rx, ry, y0 } = g, gs = this.gonads(t, g);
+      const front = gs.find((s) => s.front) || gs[0];
+      return [
+        { x: front.x, y: front.y, label: 'GONAD' },
+        { x: 0, y: y0 - ry * 0.85, label: 'MESOGLEA' },
+        { ...this.rimPt(-0.92, g), label: 'RHOPALIUM' },
+        { x: rx * 0.7, y: y0 - ry * 0.45, label: 'RADIAL-CANAL' },
+        { ...this.rimPt(0.97, g), label: 'RING-CANAL' },
+        { x: this.rimPt(0.5, g).x, y: y0 + r * 0.22, label: 'FRINGE' },
+        { ...this.armPt(this.arms[2], 0.7, t, g), label: 'ORAL-ARM' },
+        { x: 0, y: y0 + r * 0.05, label: 'MANUBRIUM' },
+      ];
+    }
+  }
+
+  class GiantSiphonophore {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'PRAYA';
+      this.box = [-1.45, -1.35, 1.45, 3.85];
+      this.units = Array.from({ length: 15 }, (_, i) => ({ k: 0.08 + (i / 14) * 0.88, len: rand(0.55, 0.9), off: rand(0, TAU), side: i % 2 ? 1 : -1 }));
+    }
+
+    stem(k, t) {
+      const r = this.r;
+      return { x: Math.sin(k * 3.2 - t * 0.55 + this.ph) * r * 0.6 * Math.sqrt(k), y: -0.55 * r + k * 4.1 * r };
+    }
+
+    tentPt(u, k, t) {
+      const b = this.stem(u.k, t), r = this.r;
+      return { x: b.x + u.side * k * r * 0.25 + Math.sin(t * 1.4 + u.off + k * 4) * k * r * 0.3, y: b.y + k * u.len * r };
+    }
+
+    draw(ctx, t) {
+      const r = this.r;
+      ctx.lineCap = 'round';
+
+      // stem: a single glowing thread
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) { const p = this.stem(i / 60, t); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
+      ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(200,225,255,0.55)'; ctx.stroke();
+
+      // repeated units (cormidia): bract, feeding polyp, fishing tentacle
+      for (const u of this.units) {
+        const b = this.stem(u.k, t), glow = 0.5 + 0.5 * Math.sin(t * 2 - u.k * 9);
+        halo(ctx, b.x, b.y, r * 0.22, `rgba(110,170,255,${0.12 + 0.12 * glow})`);
+        // fishing tentacle with side threads
+        ctx.beginPath();
+        let prev = null;
+        for (let i = 0; i <= 20; i++) {
+          const p = this.tentPt(u, i / 20, t);
+          i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+          if (i % 3 === 0 && i && prev) { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + u.side * r * 0.06, p.y + r * 0.05); ctx.moveTo(p.x, p.y); }
+          prev = p;
+        }
+        ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(190,215,255,0.42)'; ctx.stroke();
+        // bract: a clear leaf over the unit
+        const bx = b.x - u.side * r * 0.08;
+        ctx.beginPath();
+        ctx.ellipse(bx, b.y - r * 0.03, r * 0.13, r * 0.07, u.side * 0.5, 0, TAU);
+        ctx.fillStyle = 'rgba(170,200,255,0.12)'; ctx.fill();
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(210,230,255,0.4)'; ctx.stroke();
+        // feeding polyp
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y); ctx.quadraticCurveTo(b.x + u.side * r * 0.04, b.y + r * 0.08, b.x + u.side * r * 0.02, b.y + r * 0.15);
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,220,200,0.35)'; ctx.stroke();
+        dot(ctx, b.x, b.y, 1.6, `rgba(150,210,255,${0.5 + 0.5 * glow})`);
+      }
+
+      // two swimming bells at the front, pulsing in turn
+      for (const side of [-1, 1]) {
+        const beat = 1 + 0.08 * Math.sin(t * 3 + (side > 0 ? Math.PI : 0)), x = side * r * 0.3, y = -0.85 * r;
+        halo(ctx, x, y, r * 0.6, 'rgba(140,170,255,0.12)');
+        ctx.beginPath();
+        ctx.ellipse(x, y, r * 0.3 * beat, r * 0.42 / beat, side * 0.18, 0, TAU);
+        const gr = ctx.createRadialGradient(x, y - r * 0.15, 0, x, y, r * 0.45);
+        gr.addColorStop(0, 'rgba(225,235,255,0.3)'); gr.addColorStop(1, 'rgba(120,140,255,0.06)');
+        ctx.shadowColor = 'rgba(150,180,255,0.6)'; ctx.shadowBlur = r * 0.2;
+        ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(220,232,255,0.5)'; ctx.stroke();
+        // inner swimming cavity and oil canal
+        ctx.beginPath(); ctx.ellipse(x + side * r * 0.03, y + r * 0.06, r * 0.17 * beat, r * 0.26 / beat, side * 0.18, 0, TAU);
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(200,220,255,0.3)'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y - r * 0.3); ctx.quadraticCurveTo(x - side * r * 0.12, y, x - side * r * 0.04, y + r * 0.32);
+        ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,230,180,0.35)'; ctx.stroke();
+      }
+    }
+
+    anchors(t) {
+      const r = this.r, u = this.units, s = (k) => this.stem(k, t);
+      return [
+        { x: -0.3 * r, y: -1.1 * r, label: 'NECTOPHORE' },
+        { x: 0.32 * r, y: -0.75 * r, label: 'SOMATOCYST' },
+        { ...s(0.35), label: 'STEM' },
+        { x: s(u[3].k).x - u[3].side * r * 0.08, y: s(u[3].k).y, label: 'BRACT' },
+        { x: s(u[6].k).x, y: s(u[6].k).y + r * 0.12, label: 'GASTROZOOID' },
+        { ...this.tentPt(u[9], 0.8, t), label: 'TENTACLE' },
+        { ...s(u[12].k), label: 'CORMIDIUM' },
+      ];
+    }
+  }
+
+  class Beroe {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'BEROE';
+      this.box = [-1.05, -1.5, 1.05, 1.4];
+      this.branches = Array.from({ length: 8 }, () => Array.from({ length: 7 }, () => ({ s: rand(0.18, 0.9), side: Math.random() < 0.5 ? -1 : 1, len: rand(0.06, 0.16) })));
+    }
+
+    // body outline: rounded top, widening sack, wide mouth at the bottom
+    half(s, t) {
+      const r = this.r, open = 1 + 0.06 * Math.sin(t * 1.2 + this.ph);
+      return r * (0.6 * Math.sqrt(Math.sin(Math.min(1, s * 1.45) * Math.PI / 2)) + 0.12 * s) * (s > 0.7 ? lerp(1, open, (s - 0.7) / 0.3) : 1);
+    }
+    yAt(s) { return this.r * (-1.3 + s * 2.4); }
+
+    rowPt(i, s, t) {
+      const phi = (i / 8) * TAU + t * 0.22;
+      return { x: Math.cos(phi) * this.half(s, t) * 0.96, y: this.yAt(s), depth: Math.sin(phi) };
+    }
+
+    draw(ctx, t) {
+      const r = this.r;
+      halo(ctx, 0, 0, r * 2.2, 'rgba(255,150,200,0.08)');
+
+      // sack
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) { const s = i / 40; ctx.lineTo(this.half(s, t), this.yAt(s)); }
+      for (let i = 40; i >= 0; i--) { const s = i / 40; ctx.lineTo(-this.half(s, t), this.yAt(s)); }
+      ctx.closePath();
+      const gr = ctx.createLinearGradient(0, this.yAt(0), 0, this.yAt(1));
+      gr.addColorStop(0, 'rgba(255,200,225,0.2)'); gr.addColorStop(1, 'rgba(255,150,200,0.06)');
+      ctx.shadowColor = 'rgba(255,170,210,0.5)'; ctx.shadowBlur = r * 0.25;
+      ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,220,235,0.45)'; ctx.stroke();
+
+      // big gut cavity
+      ctx.beginPath();
+      for (let i = 4; i <= 40; i++) { const s = i / 40; ctx.lineTo(this.half(s, t) * 0.7, this.yAt(s)); }
+      for (let i = 40; i >= 4; i--) { const s = i / 40; ctx.lineTo(-this.half(s, t) * 0.7, this.yAt(s)); }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,170,210,0.06)'; ctx.fill();
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,200,225,0.18)'; ctx.stroke();
+
+      // branching canals between the comb rows: Beroe's signature network
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const d = this.rowPt(i + 0.5, 0.5, t).depth;
+        if (d < -0.2) continue;
+        for (let k = 0.12; k < 0.92; k += 0.04) {
+          const a = this.rowPt(i + 0.5, k, t), b = this.rowPt(i + 0.5, k + 0.04, t);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+        }
+        for (const br of this.branches[i]) {
+          const a = this.rowPt(i + 0.5, br.s, t), w = this.half(br.s, t) * br.len * 2;
+          ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + br.side * w, a.y + w * 0.6);
+          ctx.moveTo(a.x + br.side * w * 0.6, a.y + w * 0.36); ctx.lineTo(a.x + br.side * w * 0.9, a.y + w * 0.1);
+        }
+      }
+      ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(255,190,220,0.22)'; ctx.stroke();
+
+      // eight iridescent comb rows
+      for (let i = 0; i < 8; i++) {
+        const front = this.rowPt(i, 0.5, t).depth > 0 ? 1 : 0.3;
+        for (let j = 0; j < 26; j++) {
+          const s = 0.06 + j * (0.82 / 25), p = this.rowPt(i, s, t);
+          const L = this.half(s, t) * 0.12, beat = Math.max(0, Math.sin(s * 18 - t * 6 + i * 0.7));
+          const hue = (((s * 300 + i * 45 - t * 120) % 360) + 360) % 360, a = (0.2 + 0.8 * beat * beat) * front;
+          ctx.beginPath(); ctx.moveTo(p.x - L, p.y); ctx.lineTo(p.x + L, p.y);
+          ctx.lineWidth = 2; ctx.strokeStyle = `hsla(${hue},100%,68%,${a})`; ctx.stroke();
+          if (beat > 0.75 && front === 1) halo(ctx, p.x, p.y, r * 0.08, `hsla(${hue},100%,70%,${0.3 * beat})`);
+        }
+      }
+
+      // mouth: wide lips with shimmering macrocilia
+      const my = this.yAt(1), mw = this.half(1, t);
+      ctx.beginPath(); ctx.ellipse(0, my, mw, r * 0.09, 0, 0, TAU);
+      ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,225,240,0.55)'; ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * TAU, x = Math.cos(a) * mw, y = my + Math.sin(a) * r * 0.09;
+        ctx.moveTo(x, y); ctx.lineTo(x, y - r * (0.04 + 0.02 * Math.sin(t * 8 + i)));
+      }
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,235,245,0.35)'; ctx.stroke();
+
+      // statocyst and polar fields at the top
+      const sy = this.yAt(0);
+      halo(ctx, 0, sy + 3, r * 0.14, 'rgba(255,240,250,0.4)');
+      dot(ctx, 0, sy + 4, 2.4, 'rgba(255,255,255,0.95)');
+      for (const side of [-1, 1]) {
+        ctx.beginPath(); ctx.ellipse(side * r * 0.1, sy + r * 0.08, r * 0.08, r * 0.025, side * 0.5, 0, TAU);
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,230,240,0.45)'; ctx.stroke();
+      }
+    }
+
+    anchors(t) {
+      const r = this.r;
+      let front = 0;
+      for (let i = 1; i < 8; i++) if (this.rowPt(i, 0.5, t).depth > this.rowPt(front, 0.5, t).depth) front = i;
+      return [
+        { x: 0, y: this.yAt(0) + 4, label: 'STATOCYST' },
+        { x: r * 0.1, y: this.yAt(0) + r * 0.08, label: 'POLAR-FIELD' },
+        { ...this.rowPt(front, 0.4, t), label: 'COMB-ROW' },
+        { ...this.rowPt(front + 0.5, 0.62, t), label: 'CANAL' },
+        { x: 0, y: this.yAt(0.55), label: 'STOMODEUM' },
+        { x: -this.half(1, t), y: this.yAt(1), label: 'LIP' },
+        { x: 0, y: this.yAt(1) + r * 0.09, label: 'MOUTH' },
+      ];
+    }
+  }
+
+  // Firefly squid: the squid's body, carpeted in blue photophores, with bright organs on two arm tips
+  class FireflySquid extends Squid {
+    constructor(r) {
+      super(r);
+      this.taxon = 'WATASENIA';
+      this.lights = Array.from({ length: 120 }, () => ({ u: rand(-0.92, 0.92), v: rand(0.06, 0.98), f: rand(0, TAU), s: rand(1.1, 2.1) }));
+    }
+
+    draw(ctx, t) {
+      super.draw(ctx, t);
+      const r = this.r, m = this.m(t);
+      halo(ctx, 0, -0.7 * r, 1.4 * r, 'rgba(60,120,255,0.16)');
+      // light sweeps across the body in slow waves
+      for (const l of this.lights) {
+        const a = 0.2 + 0.8 * Math.max(0, Math.sin(t * 1.6 - l.v * 6 + l.u * 2 + l.f * 0.3)) ** 2;
+        const x = l.u * this.hw(l.v, m) * 0.95, y = this.vy(l.v);
+        dot(ctx, x, y, l.s, `rgba(90,165,255,${a})`);
+        if (a > 0.7) halo(ctx, x, y, r * 0.07, `rgba(70,140,255,${0.45 * a})`);
+      }
+      // eye photophores
+      for (const side of [-1, 1]) dot(ctx, side * 0.23 * r, 0.52 * r, 2, `rgba(90,170,255,${0.6 + 0.4 * Math.sin(t * 3)})`);
+      // three bright organs near the tip of each fourth arm: the signature flash
+      for (const a of [this.arms[1], this.arms[6]]) {
+        const flash = 0.55 + 0.45 * Math.max(0, Math.sin(t * 2.3 + a.off)) ** 3;
+        for (const k of [0.8, 0.9, 1]) {
+          const p = this.armPt(a, k, t);
+          halo(ctx, p.x, p.y, r * 0.16 * flash, `rgba(70,150,255,${0.5 * flash})`);
+          dot(ctx, p.x, p.y, 2.2, `rgba(200,230,255,${flash})`);
+        }
+      }
+    }
+
+    anchors(t) {
+      const base = super.anchors(t), r = this.r, m = this.m(t), l = this.lights[0];
+      return [
+        { ...this.armPt(this.arms[6], 0.9, t), label: 'ARM-LIGHT' },
+        { x: l.u * this.hw(l.v, m) * 0.95, y: this.vy(l.v), label: 'PHOTOPHORE' },
+        { x: 0.23 * r, y: 0.52 * r, label: 'EYE-LIGHT' },
+        ...base.filter((p) => ['FIN', 'OCELLUS', 'SIPHON', 'SUCKER', 'CLUB', 'MANTLE-COLLAR'].includes(p.label)),
+      ];
+    }
+  }
+
+  class VampireSquid {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'VAMPYROTEUTHIS';
+      this.box = [-1.6, -1.85, 1.6, 2.1];
+      this.arms = Array.from({ length: 8 }, (_, i) => ({ a: -1 + (2 * i) / 7, len: rand(1.45, 1.65), off: rand(0, TAU) }));
+      this.skin = Array.from({ length: 60 }, () => ({ x: rand(-0.4, 0.4), y: rand(-1.55, -0.35), f: rand(0, TAU) }));
+    }
+
+    open(t) { return 0.75 + 0.25 * Math.sin(t * 0.9 + this.ph); } // the cloak slowly opens and closes
+
+    armPt(a, k, t) {
+      const r = this.r, spread = a.a * (0.55 + 0.5 * this.open(t)), curl = k * k * 0.6 * Math.sign(a.a || 1);
+      const ang = spread + curl * (0.6 + 0.4 * Math.sin(t * 1.2 + a.off));
+      return { x: Math.sin(ang) * k * a.len * r, y: -0.25 * r + Math.cos(ang) * k * a.len * r * 0.9 };
+    }
+
+    draw(ctx, t) {
+      const r = this.r, flap = Math.sin(t * 2 + this.ph) * 0.25;
+      halo(ctx, 0, -0.4 * r, 2.4 * r, 'rgba(200,90,150,0.1)');
+      ctx.lineCap = 'round';
+
+      // two long sensory filaments trailing below
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        for (let i = 0; i <= 30; i++) {
+          const k = i / 30, x = side * r * (0.1 + k * 0.35) + Math.sin(t * 1.1 + k * 5 + side) * k * r * 0.25, y = -0.1 * r + k * 2.15 * r;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(220,200,255,0.35)'; ctx.stroke();
+      }
+
+      // the cloak: webbing between neighbouring arms, out to most of their length
+      const pts = this.arms.map((a) => Array.from({ length: 21 }, (_, i) => this.armPt(a, i / 20, t)));
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0].x, pts[0][0].y);
+      for (let i = 0; i <= 16; i++) ctx.lineTo(pts[0][i].x, pts[0][i].y);
+      for (let a = 1; a < 8; a++) {
+        const p0 = pts[a - 1][16], p1 = pts[a][16];
+        ctx.quadraticCurveTo((p0.x + p1.x) / 2 * 0.86, (p0.y + p1.y) / 2 * 0.9 - r * 0.05, p1.x, p1.y);
+      }
+      for (let i = 16; i >= 0; i--) ctx.lineTo(pts[7][i].x, pts[7][i].y);
+      ctx.closePath();
+      const web = ctx.createRadialGradient(0, -0.25 * r, 0, 0, -0.25 * r, 1.6 * r);
+      web.addColorStop(0, 'rgba(210,90,140,0.2)'); web.addColorStop(1, 'rgba(130,50,120,0.08)');
+      ctx.fillStyle = web; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,170,210,0.45)'; ctx.stroke();
+
+      // arms, lined on the inside with soft spines (cirri)
+      for (const [i, a] of this.arms.entries()) {
+        const p = pts[i];
+        ctx.beginPath(); p.forEach((q, j) => (j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+        ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,190,220,0.5)'; ctx.stroke();
+        ctx.beginPath();
+        for (let j = 3; j < 18; j += 2) {
+          const n = normalAt(p, j), L = r * 0.06;
+          ctx.moveTo(p[j].x, p[j].y); ctx.lineTo(p[j].x + n.x * L, p[j].y + n.y * L);
+          ctx.moveTo(p[j].x, p[j].y); ctx.lineTo(p[j].x - n.x * L, p[j].y - n.y * L);
+        }
+        ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(255,235,245,0.4)'; ctx.stroke();
+        // glowing arm tips
+        const tip = p[20], f = 0.5 + 0.5 * Math.max(0, Math.sin(t * 2.2 + a.off));
+        halo(ctx, tip.x, tip.y, r * 0.12, `rgba(120,200,255,${0.45 * f})`);
+        dot(ctx, tip.x, tip.y, 1.8, `rgba(220,245,255,${0.6 + 0.4 * f})`);
+      }
+
+      // ear-like fins
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.ellipse(side * 0.52 * r, -1.3 * r, 0.3 * r, 0.16 * r, side * (0.5 + flap), 0, TAU);
+        ctx.fillStyle = 'rgba(230,110,160,0.14)'; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,180,215,0.5)'; ctx.stroke();
+        // light organ at the base of each fin
+        const g = 0.55 + 0.45 * Math.sin(t * 1.4 + side);
+        halo(ctx, side * 0.3 * r, -1.22 * r, r * 0.2, `rgba(120,200,255,${0.45 * g})`);
+        dot(ctx, side * 0.3 * r, -1.22 * r, 2.4, `rgba(220,245,255,${g})`);
+      }
+
+      // mantle
+      ctx.beginPath(); ctx.ellipse(0, -0.95 * r, 0.42 * r, 0.68 * r, 0, 0, TAU);
+      const gr = ctx.createRadialGradient(0, -1.2 * r, 0, 0, -0.95 * r, 0.7 * r);
+      gr.addColorStop(0, 'rgba(255,170,205,0.32)'); gr.addColorStop(1, 'rgba(160,60,120,0.08)');
+      ctx.shadowColor = 'rgba(255,120,180,0.5)'; ctx.shadowBlur = r * 0.25;
+      ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,190,220,0.5)'; ctx.stroke();
+      for (const s of this.skin) dot(ctx, s.x * r, s.y * r, 0.7, `rgba(255,200,230,${0.1 + 0.15 * Math.max(0, Math.sin(t + s.f))})`);
+
+      // large eyes
+      for (const side of [-1, 1]) {
+        const ex = side * 0.28 * r, ey = -0.45 * r;
+        halo(ctx, ex, ey, 0.2 * r, 'rgba(120,200,255,0.3)');
+        ctx.beginPath(); ctx.arc(ex, ey, 0.11 * r, 0, TAU);
+        ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(170,225,255,0.75)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(ex, ey, 0.065 * r, 0, TAU);
+        ctx.fillStyle = 'rgba(90,170,255,0.4)'; ctx.fill();
+        dot(ctx, ex, ey, 2.4, 'rgba(255,255,255,0.95)');
+      }
+    }
+
+    anchors(t) {
+      const r = this.r, a = this.arms;
+      return [
+        { x: 0.6 * r, y: -1.35 * r, label: 'FIN' },
+        { x: -0.3 * r, y: -1.22 * r, label: 'PHOTOPHORE' },
+        { x: 0.28 * r, y: -0.45 * r, label: 'OCELLUS' },
+        { x: 0, y: -1.3 * r, label: 'MANTLE' },
+        { ...this.armPt(a[2], 0.5, t), label: 'CIRRI' },
+        { x: (this.armPt(a[4], 0.75, t).x + this.armPt(a[5], 0.75, t).x) / 2, y: this.armPt(a[4], 0.72, t).y, label: 'WEB' },
+        { ...this.armPt(a[6], 1, t), label: 'ARM-TIP' },
+        { x: -0.3 * r, y: 1.4 * r, label: 'FILAMENT' },
+      ];
+    }
+  }
+
+  class DumboOctopus {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'GRIMPOTEUTHIS';
+      this.box = [-1.3, -1.3, 1.3, 1.15];
+      this.arms = Array.from({ length: 8 }, (_, i) => ({ u: -1 + (2 * i) / 7, off: rand(0, TAU) }));
+      this.spots = Array.from({ length: 45 }, () => ({ a: rand(0, TAU), d: Math.sqrt(Math.random()), f: rand(0, TAU) }));
+    }
+
+    pulse(t) { return Math.sin(t * 1.5 + this.ph); }
+
+    armPt(a, k, t) {
+      const r = this.r, p = this.pulse(t), spread = 0.85 + 0.12 * p;
+      return { x: a.u * (0.35 + k * 0.6) * r * spread + Math.sin(t * 1.3 + a.off + k * 3) * k * r * 0.05, y: 0.05 * r + k * (0.75 - 0.1 * p) * r * (1 - Math.abs(a.u) * 0.25) };
+    }
+
+    draw(ctx, t) {
+      const r = this.r, flap = Math.sin(t * 2.4 + this.ph);
+      halo(ctx, 0, -0.2 * r, 2 * r, 'rgba(255,170,200,0.1)');
+      ctx.lineCap = 'round';
+
+      // ear fins: the dumbo's flapping paddles
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * 0.5 * r, -0.78 * r);
+        ctx.rotate(side * (-0.35 + flap * 0.4));
+        ctx.beginPath();
+        ctx.ellipse(side * 0.32 * r, 0, 0.36 * r, 0.17 * r, 0, 0, TAU);
+        ctx.fillStyle = 'rgba(255,190,210,0.18)'; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,215,230,0.55)'; ctx.stroke();
+        ctx.beginPath();
+        for (let i = 1; i < 6; i++) { ctx.moveTo(side * 0.05 * r, 0); ctx.lineTo(side * (0.1 + i * 0.1) * r, (i - 3) * 0.04 * r); }
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,225,235,0.25)'; ctx.stroke();
+        ctx.restore();
+      }
+
+      // skirt of webbed arms
+      const tips = this.arms.map((a) => this.armPt(a, 1, t));
+      ctx.beginPath();
+      ctx.moveTo(-0.55 * r, -0.1 * r);
+      ctx.lineTo(tips[0].x, tips[0].y);
+      for (let i = 1; i < 8; i++) {
+        const p0 = tips[i - 1], p1 = tips[i];
+        ctx.quadraticCurveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2 - 0.12 * r, p1.x, p1.y);
+      }
+      ctx.lineTo(0.55 * r, -0.1 * r);
+      ctx.closePath();
+      const sk = ctx.createLinearGradient(0, -0.1 * r, 0, 0.8 * r);
+      sk.addColorStop(0, 'rgba(255,190,215,0.24)'); sk.addColorStop(1, 'rgba(255,150,190,0.08)');
+      ctx.fillStyle = sk; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,210,228,0.5)'; ctx.stroke();
+
+      // arms inside the web, each lined with paired cirri
+      for (const a of this.arms) {
+        const p = Array.from({ length: 13 }, (_, i) => this.armPt(a, (i / 12) * 1.08, t));
+        ctx.beginPath(); p.forEach((q, j) => (j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+        ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,215,232,0.45)'; ctx.stroke();
+        for (let j = 2; j < 12; j += 2) {
+          const n = normalAt(p, j);
+          dot(ctx, p[j].x + n.x * 2, p[j].y + n.y * 2, 0.8, 'rgba(255,240,245,0.5)');
+          dot(ctx, p[j].x - n.x * 2, p[j].y - n.y * 2, 0.8, 'rgba(255,240,245,0.5)');
+        }
+      }
+
+      // round head and mantle
+      ctx.beginPath(); ctx.ellipse(0, -0.42 * r, 0.62 * r, 0.7 * r * (1 - 0.03 * this.pulse(t)), 0, 0, TAU);
+      const gr = ctx.createRadialGradient(-0.15 * r, -0.75 * r, 0, 0, -0.42 * r, 0.75 * r);
+      gr.addColorStop(0, 'rgba(255,225,235,0.45)'); gr.addColorStop(0.6, 'rgba(255,170,200,0.2)'); gr.addColorStop(1, 'rgba(220,120,170,0.08)');
+      ctx.shadowColor = 'rgba(255,170,200,0.6)'; ctx.shadowBlur = r * 0.3;
+      ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,220,232,0.55)'; ctx.stroke();
+      for (const s of this.spots) {
+        dot(ctx, Math.cos(s.a) * s.d * 0.55 * r, -0.42 * r + Math.sin(s.a) * s.d * 0.62 * r, 0.8, `rgba(255,230,240,${0.08 + 0.15 * Math.max(0, Math.sin(t + s.f))})`);
+      }
+
+      // big gentle eyes
+      for (const side of [-1, 1]) {
+        const ex = side * 0.27 * r, ey = -0.28 * r;
+        halo(ctx, ex, ey, 0.17 * r, 'rgba(160,220,255,0.3)');
+        ctx.beginPath(); ctx.arc(ex, ey, 0.1 * r, 0, TAU);
+        ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(210,240,255,0.75)'; ctx.stroke();
+        dot(ctx, ex, ey + 0.01 * r, 0.05 * r, 'rgba(120,190,255,0.45)');
+        dot(ctx, ex - 0.03 * r, ey - 0.03 * r, 1.4, 'rgba(255,255,255,1)');
+      }
+      // siphon
+      ctx.beginPath(); ctx.moveTo(-0.05 * r, -0.02 * r); ctx.quadraticCurveTo(0, 0.12 * r, 0.05 * r, -0.02 * r);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,225,235,0.45)'; ctx.stroke();
+    }
+
+    anchors(t) {
+      const r = this.r, a = this.arms;
+      return [
+        { x: 0.85 * r, y: -0.9 * r, label: 'FIN' },
+        { x: -0.27 * r, y: -0.28 * r, label: 'OCELLUS' },
+        { x: 0.1 * r, y: -0.85 * r, label: 'MANTLE' },
+        { x: 0, y: 0.05 * r, label: 'SIPHON' },
+        { ...this.armPt(a[2], 0.55, t), label: 'CIRRI' },
+        { x: (this.armPt(a[4], 1, t).x + this.armPt(a[5], 1, t).x) / 2, y: this.armPt(a[4], 0.9, t).y, label: 'WEB' },
+        { ...this.armPt(a[7], 1.05, t), label: 'ARM-TIP' },
+      ];
+    }
+  }
+
+  class Viperfish {
+    constructor(r) {
+      this.r = r; this.ph = rand(0, TAU);
+      this.taxon = 'CHAULIODUS';
+      this.box = [-1.8, -1.05, 1.75, 0.65];
+      this.skin = Array.from({ length: 50 }, () => ({ x: rand(-1.1, 1.2), y: rand(-0.16, 0.14) }));
+    }
+
+    // body edges along x (r units): head on the left, tail on the right
+    top(x) { return -0.27 * Math.sin(Math.PI * clamp01((x + 1.55) / 2.85)) ** 0.7 - 0.02; }
+    bot(x) { return 0.23 * Math.sin(Math.PI * clamp01((x + 1.55) / 2.85)) ** 0.8; }
+    bend(x, t) { return Math.sin(t * 1.6 + x * 1.4 + this.ph) * 0.05 * clamp01((x + 0.6) / 2); }
+
+    lurePt(t) {
+      const r = this.r, sway = Math.sin(t * 0.9 + this.ph);
+      return { x: (-0.35 + sway * 0.05) * r, y: (-0.92 + Math.cos(t * 0.9) * 0.03) * r };
+    }
+
+    draw(ctx, t) {
+      const r = this.r, jaw = 0.04 * Math.sin(t * 0.7 + this.ph);
+      const P = (x, y) => [x * r, (y + this.bend(x, t)) * r];
+      const lure = this.lurePt(t), glow = 0.7 + 0.3 * Math.sin(t * 2.6);
+      halo(ctx, lure.x, lure.y, r * 0.9, `rgba(120,200,255,${0.12 * glow})`);
+      halo(ctx, -0.3 * r, 0, r * 1.8, 'rgba(110,150,255,0.08)');
+      ctx.lineCap = 'round';
+
+      // caudal fin
+      const tb = P(1.3, -0.01), tw = Math.sin(t * 1.6 + this.ph) * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(...tb);
+      ctx.quadraticCurveTo(tb[0] + 0.25 * r, tb[1] - 0.15 * r, tb[0] + 0.42 * r, tb[1] - (0.3 - tw) * r);
+      ctx.lineTo(tb[0] + 0.3 * r, tb[1]);
+      ctx.lineTo(tb[0] + 0.42 * r, tb[1] + (0.28 + tw) * r);
+      ctx.quadraticCurveTo(tb[0] + 0.25 * r, tb[1] + 0.12 * r, ...tb);
+      ctx.fillStyle = 'rgba(130,180,255,0.08)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(180,210,255,0.45)'; ctx.stroke();
+
+      // slim body, rim-lit
+      ctx.beginPath();
+      ctx.moveTo(...P(-1.55, -0.08));
+      for (let x = -1.5; x <= 1.3; x += 0.05) ctx.lineTo(...P(x, this.top(x)));
+      for (let x = 1.3; x >= -1.2; x -= 0.05) ctx.lineTo(...P(x, this.bot(x)));
+      ctx.lineTo(...P(-1.5, 0.1 + jaw));
+      ctx.lineTo(...P(-1.1, 0.0));
+      ctx.closePath();
+      const gr = ctx.createLinearGradient(0, -0.25 * r, 0, 0.2 * r);
+      gr.addColorStop(0, 'rgba(70,110,190,0.2)'); gr.addColorStop(1, 'rgba(120,170,255,0.12)');
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.shadowColor = 'rgba(130,190,255,0.8)'; ctx.shadowBlur = r * 0.12;
+      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(180,215,255,0.6)'; ctx.stroke();
+      ctx.shadowBlur = 0;
+      for (const s of this.skin) dot(ctx, ...P(s.x, s.y), 0.6, 'rgba(180,210,255,0.16)');
+
+      // dorsal ray: a long filament arching forward to a glowing lure
+      ctx.beginPath();
+      ctx.moveTo(...P(-0.95, this.top(-0.95)));
+      ctx.bezierCurveTo(-0.95 * r, -0.75 * r, -0.6 * r, -1.0 * r, lure.x, lure.y);
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(190,225,255,0.5)'; ctx.stroke();
+      halo(ctx, lure.x, lure.y, r * 0.18, `rgba(180,235,255,${0.6 * glow})`);
+      dot(ctx, lure.x, lure.y, 2.4, 'rgba(255,255,255,1)');
+
+      // fins: pectoral and small adipose
+      ctx.beginPath();
+      const pf = P(-0.85, 0.1);
+      for (let i = 0; i < 5; i++) { const a = 0.4 + i * 0.12 + Math.sin(t * 2) * 0.08; ctx.moveTo(...pf); ctx.lineTo(pf[0] + Math.cos(a) * 0.35 * r, pf[1] + Math.sin(a) * 0.35 * r); }
+      const af = P(0.95, this.top(0.95));
+      ctx.moveTo(...af); ctx.lineTo(af[0] + 0.12 * r, af[1] - 0.08 * r); ctx.lineTo(af[0] + 0.2 * r, af[1]);
+      ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(180,215,255,0.35)'; ctx.stroke();
+
+      // fangs: so long the lower ones reach past the eye when the mouth is shut
+      const fang = (x0, y0, x1, y1, w) => {
+        ctx.beginPath();
+        ctx.moveTo(x0 * r - w, y0 * r); ctx.quadraticCurveTo((x0 + x1) / 2 * r - 0.04 * r, (y0 + y1) / 2 * r, x1 * r, y1 * r); ctx.lineTo(x0 * r + w, y0 * r);
+        ctx.fillStyle = 'rgba(240,250,255,0.85)'; ctx.fill();
+      };
+      fang(-1.47, 0.12 + jaw, -1.36, -0.46, 0.035 * r);
+      fang(-1.34, 0.09 + jaw, -1.22, -0.34, 0.028 * r);
+      fang(-1.52, -0.08, -1.46, 0.28, 0.03 * r);
+      fang(-1.37, -0.05, -1.33, 0.2, 0.022 * r);
+      for (let i = 0; i < 6; i++) fang(-1.25 + i * 0.03, 0.03, -1.24 + i * 0.03, 0.08, 0.8);
+
+      // eye
+      const eye = P(-1.18, -0.1);
+      halo(ctx, ...eye, 0.13 * r, 'rgba(150,220,255,0.35)');
+      ctx.beginPath(); ctx.arc(...eye, 0.07 * r, 0, TAU);
+      ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(210,240,255,0.75)'; ctx.stroke();
+      dot(ctx, ...eye, 1.8, 'rgba(255,255,255,0.95)');
+      dot(ctx, ...P(-1.1, -0.04), 1.6, `rgba(120,200,255,${0.5 + 0.4 * glow})`); // light organ behind the eye
+
+      // two rows of belly photophores, lit in a travelling wave
+      for (const [row, dy] of [[0, -0.03], [1, -0.08]]) {
+        for (let i = 0; i < 26; i++) {
+          const x = -1.05 + i * 0.09;
+          if (x > 1.2) break;
+          const a = 0.25 + 0.75 * Math.max(0, Math.sin(t * 3.2 - i * 0.45 - row)) ** 2;
+          dot(ctx, ...P(x, this.bot(x) + dy), 1.3, `rgba(110,190,255,${a})`);
+        }
+      }
+    }
+
+    anchors(t) {
+      const r = this.r, l = this.lurePt(t), b = (x, y) => ({ x: x * r, y: (y + this.bend(x, t)) * r });
+      return [
+        { ...b(-1.37, -0.42), label: 'FANG' },
+        { ...b(-1.18, -0.1), label: 'EYE' },
+        { x: l.x, y: l.y, label: 'LURE' },
+        { x: -0.75 * r, y: -0.82 * r, label: 'DORSAL-RAY' },
+        { ...b(0.2, this.bot(0.2) - 0.03), label: 'PHOTOPHORE' },
+        { ...b(-0.7, 0.28), label: 'PECTORAL-FIN' },
+        { ...b(1.65, -0.02), label: 'CAUDAL-FIN' },
+        { ...b(0.5, -0.05), label: 'LATERAL-LINE' },
+      ];
+    }
+  }
+
+  const species = {
+    medusa: Medusa, 'moon-jelly': MoonJelly, 'giant-siphonophore': GiantSiphonophore,
+    'comb-jelly': CombJelly, beroe: Beroe,
+    squid: Squid, 'firefly-squid': FireflySquid, 'vampire-squid': VampireSquid, 'dumbo-octopus': DumboOctopus,
+    anglerfish: Anglerfish, viperfish: Viperfish,
+  };
 
   /* ================================================================
    * <specimen-scan>
@@ -1248,6 +1955,6 @@
     return el;
   }
 
-  window.Specimen = { version: '1.0.0', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
+  window.Specimen = { version: '1.1.0', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
   customElements.define('specimen-scan', SpecimenScan);
 })();
