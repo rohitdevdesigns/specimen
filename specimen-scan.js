@@ -1,12 +1,12 @@
 /*!
- * Sea Creatures 1.0.0: animated underwater creatures for any website.
- * https://github.com/rohitdevdesigns/the-super-website
+ * Specimen 1.0.0: animated creatures for any website.
+ * https://github.com/rohitdevdesigns/specimen
  * MIT License, Copyright (c) 2026 Rohit Kumar
  *
  * Add this file once, then place creatures like images:
  *
- *   <script src="sea-creatures.js" async></script>
- *   <sea-creature name="medusa"></sea-creature>
+ *   <script src="specimen-scan.js" async></script>
+ *   <specimen-scan name="medusa"></specimen-scan>
  *
  * Attributes (all optional except name)
  *   name    medusa | squid | comb-jelly | anglerfish
@@ -16,7 +16,7 @@
  *   follow  on (default) | off. Whether it leans toward the pointer.
  *   background  sea: black water with drifting particles. Leave out for a transparent background.
  *   parts   on: scan three body parts at a time, in turn. Or list the ones to keep tagged,
- *           such as "gonad, tentacle". SeaCreatures.parts('medusa') lists them all.
+ *           such as "gonad, tentacle". Specimen.parts('medusa') lists them all.
  *           The part nearest the pointer locks on.
  *   position  on: show live x and y coordinates on the tags and beside the pointer
  *   label   text for screen readers; without it the creature is treated as decoration
@@ -26,7 +26,7 @@
  * when off-screen, and shows a still picture to visitors who ask for reduced motion.
  */
 (() => {
-  if (typeof window === 'undefined' || window.SeaCreatures) return; // server rendering, or already loaded
+  if (typeof window === 'undefined' || window.Specimen) return; // server rendering, or already loaded
 
   const TAU = Math.PI * 2;
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -850,7 +850,7 @@
   const species = { medusa: Medusa, squid: Squid, 'comb-jelly': CombJelly, anglerfish: Anglerfish };
 
   /* ================================================================
-   * <sea-creature>
+   * <specimen-scan>
    * ================================================================ */
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -882,7 +882,7 @@
     canvas.sea { z-index: -1; }
     canvas.ink { filter: invert(1) hue-rotate(180deg) saturate(1.4); }`;
 
-  class SeaCreature extends HTMLElement {
+  class SpecimenScan extends HTMLElement {
     static get observedAttributes() { return ['name', 'theme', 'color', 'speed', 'follow', 'parts', 'position', 'background', 'label']; }
 
     constructor() {
@@ -940,7 +940,7 @@
     _read() {
       const name = this.getAttribute('name') || 'medusa';
       const Species = species[name];
-      if (!Species) console.warn(`<sea-creature>: no creature called "${name}". Try ${Object.keys(species).join(', ')}.`);
+      if (!Species) console.warn(`<specimen-scan>: no creature called "${name}". Try ${Object.keys(species).join(', ')}.`);
       if (!Species) this._creature = null;
       else if (!(this._creature instanceof Species)) this._creature = new Species(100);
 
@@ -962,7 +962,7 @@
         if (this._parts && want !== 'on') {
           const all = partsOf(name);
           this._pinned = want.split(',').map((w) => slug(w)).filter(Boolean).map((w) => {
-            if (!all.includes(w)) console.warn(`<sea-creature>: ${name} has no part called "${w}". Try ${all.join(', ')}.`);
+            if (!all.includes(w)) console.warn(`<specimen-scan>: ${name} has no part called "${w}". Try ${all.join(', ')}.`);
             return all.indexOf(w);
           }).filter((i, at, list) => i >= 0 && list.indexOf(i) === at);
         }
@@ -1238,16 +1238,16 @@
     }
   }
 
-  // Script alternative to the tag: SeaCreatures.add('#hero', { name: 'squid', color: '#6ff3ff' })
+  // Script alternative to the tag: Specimen.add('#hero', { name: 'squid', color: '#6ff3ff' })
   function add(target, options = {}) {
     const parent = typeof target === 'string' ? document.querySelector(target) : target;
-    if (!parent) throw new Error(`SeaCreatures.add: nothing matches ${target}`);
-    const el = document.createElement('sea-creature');
+    if (!parent) throw new Error(`Specimen.add: nothing matches ${target}`);
+    const el = document.createElement('specimen-scan');
     for (const [key, value] of Object.entries(options)) el.setAttribute(key, value);
     parent.append(el);
     return el;
   }
 
-  window.SeaCreatures = { version: '1.0.0', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
-  customElements.define('sea-creature', SeaCreature);
+  window.Specimen = { version: '1.0.0', names: Object.keys(species), parts: partsOf, species, add, draw: { halo, dot } };
+  customElements.define('specimen-scan', SpecimenScan);
 })();

@@ -8,7 +8,7 @@ A visitor finds an underwater creature, copies it, and has it moving on their ow
 
 ## Built on this branch
 
-- **The library**: `sea-creatures.js`, one file with all four creatures and a `<sea-creature>` tag. Transparent background, dark and light pages, custom colour, speed, pointer on or off, body-part labels and live position. Tested on plain pages and in React 18.
+- **The library**: `specimen-scan.js`, one file with all four creatures and a `<specimen-scan>` tag. Transparent background, dark and light pages, custom colour, speed, pointer on or off, body-part labels and live position. Tested on plain pages and in React 18.
 - **The front page**: a builder that writes the code as you change it, three steps, three layouts to copy, React and JavaScript use, and every option.
 - **The specimen tree**: 55 specimens in 10 groups. 4 are drawn and can be copied, 7 are up next, 44 are planned.
 - **MIT licence.**
@@ -30,7 +30,7 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 
 **New movement.** Land and air bring two new rigs: walking legs (dinosaurs, the trench titan) and a serpent coil (sea serpent, leviathan, eastern dragon). The wing rig covers dragons, pterosaurs and the phoenix.
 
-**This changes the name question.** "Sea creatures" and the `<sea-creature>` tag no longer cover everything. Both are part of the code people paste, so they need settling before version 1 is released. Options: keep `<sea-creature>` and stay ocean-first, or pick a wider name such as `<glow-creature>` or `<creature-scan>`.
+**Name.** The library is called Specimen, and the tag is `<specimen-scan>`. It covers real, extinct, legendary and original creatures equally.
 
 ## One file or many?
 
@@ -63,5 +63,5 @@ Keep the dark sea, the glow and the live scanner labels. Use the scanner styling
 ## Decisions
 
 - Licence: MIT. Decided.
-- Name: open, and now wider than the site title. The library name, the tag name and the repository name are all in the code people paste, so settle them before version 1 is released.
+- Name: Specimen, with the tag `<specimen-scan>`. Decided. The GitHub repository still needs renaming to `specimen` before release, because the CDN link uses that name.
 - Is anything missing from the tree, or in the wrong order? Open.

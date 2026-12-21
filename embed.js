@@ -4,12 +4,12 @@
  *   [data-copy="id"]         button that copies the text of the element with that id
  */
 (() => {
-  const SRC = 'https://cdn.jsdelivr.net/gh/rohitdevdesigns/the-super-website@1/sea-creatures.js';
+  const SRC = 'https://cdn.jsdelivr.net/gh/rohitdevdesigns/specimen@1/specimen-scan.js';
   const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
   window.embedCode = (attrs) => {
     const list = Object.entries(attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
-    return `<script src="${SRC}" async></script>\n\n<sea-creature${list}></sea-creature>`;
+    return `<script src="${SRC}" async></script>\n\n<specimen-scan${list}></specimen-scan>`;
   };
 
   async function copy(text) {

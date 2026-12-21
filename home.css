@@ -15,7 +15,7 @@ p code, td code, th code { font: 400 .88em 'DM Mono', ui-monospace, monospace; c
 .stage { position: relative; min-height: 520px; background: #03050b; transition: background .3s; }
 .stage.is-light { background: #f4f6fa; color: #14181f; }
 .stage.is-sea { background: #000; }
-.stage sea-creature { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage specimen-scan { position: absolute; inset: 0; width: 100%; height: 100%; }
 #builder { display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; min-width: 0; }
 #builder [hidden] { display: none; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }

@@ -1,13 +1,13 @@
 /*
- * Bioluminescent specimen scan: the HUD effect used on this site. Needs sea-creatures.js first.
+ * Bioluminescent specimen scan: the HUD effect used on this site. Needs specimen-scan.js first.
  * One procedural deep-sea creature floats inside <canvas class="scan" data-specimens="medusa,squid,...">.
  * Every HOLD seconds it dissolves into light particles that re-form as the next species,
  * while HUD annotation boxes track its anatomy.
  */
 (() => {
   const canvases = document.querySelectorAll('canvas.scan');
-  if (!canvases.length || !window.SeaCreatures) return;
-  const SPECIES = window.SeaCreatures.species; // creatures are defined in sea-creatures.js
+  if (!canvases.length || !window.Specimen) return;
+  const SPECIES = window.Specimen.species; // creatures are defined in specimen-scan.js
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HUD_FONT = 'VT323, "DM Mono", monospace';

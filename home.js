@@ -14,7 +14,7 @@
   function listParts(name) {
     if (name === listed) return;
     listed = name;
-    partList.replaceChildren(...window.SeaCreatures.parts(name).map((part) => {
+    partList.replaceChildren(...window.Specimen.parts(name).map((part) => {
       const label = document.createElement('label'), input = document.createElement('input'), text = document.createElement('span');
       label.className = 'pick small';
       input.type = 'checkbox'; input.name = 'part'; input.value = part;

@@ -3,24 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sea creatures for your website — The Super Website</title>
-    <meta name="description" content="Free animated sea creatures you can paste into any website. Choose one, copy the code, done." />
+    <title>Specimen — living creatures for your website</title>
+    <meta name="description" content="Free animated creatures you can paste into any website: deep-sea life now, prehistoric and legendary next. Choose one, copy the code, done." />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="The Super Website" />
-    <meta property="og:title" content="Sea creatures for your website" />
-    <meta property="og:description" content="Free animated sea creatures you can paste into any website. Choose one, copy the code, done." />
-    <meta property="og:url" content="https://rohitdevdesigns.github.io/the-super-website/" />
-    <meta property="og:image" content="https://rohitdevdesigns.github.io/the-super-website/og.png" />
+    <meta property="og:site_name" content="Specimen" />
+    <meta property="og:title" content="Specimen: living creatures for your website" />
+    <meta property="og:description" content="Free animated creatures you can paste into any website: deep-sea life now, prehistoric and legendary next. Choose one, copy the code, done." />
+    <meta property="og:url" content="https://rohitdevdesigns.github.io/specimen/" />
+    <meta property="og:image" content="https://rohitdevdesigns.github.io/specimen/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Make something super." />
+    <meta property="og:image:alt" content="A glowing deep-sea jellyfish under a scanning HUD, beside the words Living specimens for your website." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="styles.css?v=25" />
     <link rel="stylesheet" href="home.css?v=4" />
-    <script src="sea-creatures.js?v=4" defer></script>
+    <script src="specimen-scan.js?v=1" defer></script>
     <script src="embed.js?v=1" defer></script>
     <script src="sound.js?v=1" defer></script>
     <script src="dive.js?v=1" defer></script>
@@ -39,7 +39,7 @@
     <script src="boot.js?v=1"></script>
     <main>
       <nav class="nav" aria-label="Main navigation">
-        <a class="brand" href="#top">super<span>•</span>site</a>
+        <a class="brand" href="#top">specimen<span>_</span></a>
         <div class="nav-links">
           <a class="nav-link" href="#use">How to use it</a>
           <a class="nav-link" href="specimens.html">Specimens</a>
@@ -51,12 +51,12 @@
       </nav>
 
       <section class="intro" id="top">
-        <h1>Sea creatures for your <em>website.</em></h1>
-        <p>Choose one, copy the code, paste it into your page. They swim, glow and lean toward the pointer, and they’re free to use in any project.</p>
+        <h1>Living specimens for your <em>website.</em></h1>
+        <p>Glowing creatures that swim and lean toward the pointer. Choose one, copy the code, paste it into your page. Free to use in any project.</p>
       </section>
 
       <section class="builder" aria-label="Creature builder">
-        <div class="stage" id="builder-stage"><sea-creature id="builder-creature" name="medusa" background="sea" parts="on" position="on"></sea-creature></div>
+        <div class="stage" id="builder-stage"><specimen-scan id="builder-creature" name="medusa" background="sea" parts="on" position="on"></specimen-scan></div>
         <form id="builder">
           <fieldset>
             <legend>Creature</legend>
@@ -95,7 +95,7 @@
           <div class="code"><pre tabindex="0"><code id="builder-code"></code></pre></div>
           <div class="actions">
             <button type="button" class="copy" data-copy="builder-code">Copy code</button>
-            <a class="ghost" href="sea-creatures.js" download>Download the file</a>
+            <a class="ghost" href="specimen-scan.js" download>Download the file</a>
           </div>
         </form>
       </section>
@@ -103,10 +103,10 @@
       <section class="use" id="use">
         <h2>How to use it</h2>
         <ol class="steps">
-          <li><h3>Add the script</h3><p>Paste this once, anywhere in your page. It covers every creature.</p><div class="code"><pre tabindex="0"><code id="step-1">&lt;script src="https://cdn.jsdelivr.net/gh/rohitdevdesigns/the-super-website@1/sea-creatures.js" async&gt;&lt;/script&gt;</code></pre><button type="button" class="copy" data-copy="step-1">Copy</button></div></li>
-          <li><h3>Place a creature</h3><p>Put the tag where you want it to appear, the same way you’d place an image.</p><div class="code"><pre tabindex="0"><code id="step-2">&lt;sea-creature name="medusa"&gt;&lt;/sea-creature&gt;</code></pre><button type="button" class="copy" data-copy="step-2">Copy</button></div></li>
+          <li><h3>Add the script</h3><p>Paste this once, anywhere in your page. It covers every creature.</p><div class="code"><pre tabindex="0"><code id="step-1">&lt;script src="https://cdn.jsdelivr.net/gh/rohitdevdesigns/specimen@1/specimen-scan.js" async&gt;&lt;/script&gt;</code></pre><button type="button" class="copy" data-copy="step-1">Copy</button></div></li>
+          <li><h3>Place a creature</h3><p>Put the tag where you want it to appear, the same way you’d place an image.</p><div class="code"><pre tabindex="0"><code id="step-2">&lt;specimen-scan name="medusa"&gt;&lt;/specimen-scan&gt;</code></pre><button type="button" class="copy" data-copy="step-2">Copy</button></div></li>
           <li><h3>Set the size</h3><p>Use ordinary CSS. The background is transparent, so it sits on whatever is behind it.</p><div class="code"><pre tabindex="0"><code id="step-3">&lt;style&gt;
-  sea-creature { width: 400px; height: 500px; }
+  specimen-scan { width: 400px; height: 500px; }
 &lt;/style&gt;</code></pre><button type="button" class="copy" data-copy="step-3">Copy</button></div></li>
         </ol>
         <p class="aside">Using Webflow, Framer, WordPress or another site builder? Paste steps 1 and 2 together into a block that accepts custom HTML.</p>
@@ -118,18 +118,18 @@
         <article>
           <div class="demo" data-demo="recipe-hero" inert></div>
           <div><h3>Behind a headline</h3><p>For the top of a landing page.</p><div class="code"><pre tabindex="0"><code id="recipe-hero">&lt;section style="position: relative; padding: 120px 32px; background: #03060f; color: #fff; overflow: hidden"&gt;
-  &lt;sea-creature name="medusa" style="position: absolute; top: 0; right: 0; width: 60%; height: 100%"&gt;&lt;/sea-creature&gt;
+  &lt;specimen-scan name="medusa" style="position: absolute; top: 0; right: 0; width: 60%; height: 100%"&gt;&lt;/specimen-scan&gt;
   &lt;h1 style="position: relative; max-width: 50%; margin: 0"&gt;Your headline&lt;/h1&gt;
 &lt;/section&gt;</code></pre><button type="button" class="copy" data-copy="recipe-hero">Copy</button></div></div>
         </article>
         <article>
           <div class="demo demo-corner" data-demo="recipe-corner" inert></div>
-          <div><h3>In the corner</h3><p>Stays in view as people scroll.</p><div class="code"><pre tabindex="0"><code id="recipe-corner">&lt;sea-creature name="squid" style="position: fixed; right: 16px; bottom: 16px; width: 130px; height: 200px"&gt;&lt;/sea-creature&gt;</code></pre><button type="button" class="copy" data-copy="recipe-corner">Copy</button></div></div>
+          <div><h3>In the corner</h3><p>Stays in view as people scroll.</p><div class="code"><pre tabindex="0"><code id="recipe-corner">&lt;specimen-scan name="squid" style="position: fixed; right: 16px; bottom: 16px; width: 130px; height: 200px"&gt;&lt;/specimen-scan&gt;</code></pre><button type="button" class="copy" data-copy="recipe-corner">Copy</button></div></div>
         </article>
         <article>
           <div class="demo" data-demo="recipe-empty" inert></div>
           <div><h3>On an error or empty page</h3><p>On a light background, so it uses <code>theme="light"</code>.</p><div class="code"><pre tabindex="0"><code id="recipe-empty">&lt;div style="padding: 32px; text-align: center; background: #fff; color: #14181f"&gt;
-  &lt;sea-creature name="anglerfish" theme="light" style="width: 260px; height: 210px; margin: 0 auto"&gt;&lt;/sea-creature&gt;
+  &lt;specimen-scan name="anglerfish" theme="light" style="width: 260px; height: 210px; margin: 0 auto"&gt;&lt;/specimen-scan&gt;
   &lt;h2 style="margin: 0"&gt;Nothing down here&lt;/h2&gt;
   &lt;p&gt;The page you wanted has sunk.&lt;/p&gt;
 &lt;/div&gt;</code></pre><button type="button" class="copy" data-copy="recipe-empty">Copy</button></div></div>
@@ -139,12 +139,12 @@
       <section class="code-use">
         <h2>In your own codebase</h2>
         <div class="two">
-          <div><h3>React</h3><p>Download the file into your project and import it. In Next.js, add <code>'use client'</code> at the top of the component.</p><div class="code"><pre tabindex="0"><code id="use-react">import './sea-creatures.js';
+          <div><h3>React</h3><p>Download the file into your project and import it. In Next.js, add <code>'use client'</code> at the top of the component.</p><div class="code"><pre tabindex="0"><code id="use-react">import './specimen-scan.js';
 
 export default function Hero() {
-  return &lt;sea-creature name="medusa" color="#6ff3ff" /&gt;;
+  return &lt;specimen-scan name="medusa" color="#6ff3ff" /&gt;;
 }</code></pre><button type="button" class="copy" data-copy="use-react">Copy</button></div></div>
-          <div><h3>Plain JavaScript</h3><p>Add a creature to any element. It returns the new element, so <code>.remove()</code> takes it away again.</p><div class="code"><pre tabindex="0"><code id="use-js">SeaCreatures.add('#hero', { name: 'squid', speed: 0.5 });</code></pre><button type="button" class="copy" data-copy="use-js">Copy</button></div></div>
+          <div><h3>Plain JavaScript</h3><p>Add a creature to any element. It returns the new element, so <code>.remove()</code> takes it away again.</p><div class="code"><pre tabindex="0"><code id="use-js">Specimen.add('#hero', { name: 'squid', speed: 0.5 });</code></pre><button type="button" class="copy" data-copy="use-js">Copy</button></div></div>
         </div>
       </section>
 
@@ -172,7 +172,7 @@ export default function Hero() {
       <section class="know">
         <h2>Before you ship</h2>
         <dl>
-          <div><dt>Licence</dt><dd>MIT. Use it in personal and commercial work, and change what you like. If you host the file yourself, keep the notice at the top. <a href="https://github.com/rohitdevdesigns/the-super-website/blob/main/LICENSE">Read the licence</a></dd></div>
+          <div><dt>Licence</dt><dd>MIT. Use it in personal and commercial work, and change what you like. If you host the file yourself, keep the notice at the top. <a href="https://github.com/rohitdevdesigns/specimen/blob/main/LICENSE">Read the licence</a></dd></div>
           <div><dt>Weight</dt><dd>About 15 KB compressed for all four creatures, with nothing else to install.</dd></div>
           <div><dt>Performance</dt><dd>Creatures stop drawing when they scroll out of view or the tab is hidden.</dd></div>
           <div><dt>Reduced motion</dt><dd>Visitors who turn off animations on their device see a still picture.</dd></div>
@@ -213,6 +213,6 @@ export default function Hero() {
         </div>
       </section>
     </main>
-    <footer>© 2026 The Super Website</footer>
+    <footer>© 2026 Specimen</footer>
   </body>
 </html>

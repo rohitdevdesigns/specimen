@@ -1,15 +1,15 @@
-# Sea creatures for your website
+# Specimen
 
-Animated underwater creatures you can paste into any website. One file, no dependencies, MIT licensed.
+Animated creatures you can paste into any website. One file, no dependencies, MIT licensed.
 
-https://rohitdevdesigns.github.io/the-super-website/
+https://rohitdevdesigns.github.io/specimen/
 
 ## Use it
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/rohitdevdesigns/the-super-website@1/sea-creatures.js" async></script>
+<script src="https://cdn.jsdelivr.net/gh/rohitdevdesigns/specimen@1/specimen-scan.js" async></script>
 
-<sea-creature name="medusa"></sea-creature>
+<specimen-scan name="medusa"></specimen-scan>
 ```
 
 Size it with CSS. The background is transparent.
@@ -26,17 +26,17 @@ Size it with CSS. The background is transparent.
 | `position` | `on` | Live x and y on each tag and beside the pointer |
 | `label` | Text | Description for screen readers; without it the creature is decoration |
 
-`SeaCreatures.parts('medusa')` lists a creature's part names. Scanner colours and font: `--hud-color`, `--hud-accent`, `--hud-font` in CSS.
+`Specimen.parts('medusa')` lists a creature's part names. Scanner colours and font: `--hud-color`, `--hud-accent`, `--hud-font` in CSS.
 
-From JavaScript: `SeaCreatures.add('#hero', { name: 'squid', speed: 0.5 })`.
+From JavaScript: `Specimen.add('#hero', { name: 'squid', speed: 0.5 })`.
 
-In React, copy `sea-creatures.js` into your project, `import './sea-creatures.js'`, then use `<sea-creature name="medusa" />`. In Next.js, add `'use client'` to that component.
+In React, copy `specimen-scan.js` into your project, `import './specimen-scan.js'`, then use `<specimen-scan name="medusa" />`. In Next.js, add `'use client'` to that component.
 
 ## Work on this site
 
 It is plain HTML, CSS and JavaScript with no build step. Serve the folder with `python3 -m http.server 8000`.
 
-- `sea-creatures.js`: the library people copy, and the only place creatures are drawn
+- `specimen-scan.js`: the library people copy, and the only place creatures are drawn
 - `specimens-data.js`: the specimen tree
 - `test/embed.html`, `test/react.html`: the library on plain pages, without this site's styles
 
