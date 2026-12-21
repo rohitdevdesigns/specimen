@@ -78,6 +78,58 @@
     return { x: -dy / l, y: dx / l };
   }
 
+
+  // Shared surface detail for a body whose outline is the current path:
+  // an iridescent edge that slowly shifts colour, fine texture lines and speckle
+  // clipped inside the body, and motes of light drifting up through it.
+  // b = [x0, y0, x1, y1] bounds of the shape.
+  const frac = (x) => x - Math.floor(x);
+  const hash = (i, s) => frac(Math.sin(i * 127.1 + s * 311.7) * 43758.5453);
+  function skin(ctx, b, t, o = {}) {
+    const [x0, y0, x1, y1] = b, w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, seed = o.seed || 1;
+    const hue = o.hue ?? 200, span = o.span ?? 120, col = o.dot || '230,240,255';
+    ctx.save();
+    ctx.shadowBlur = 0;
+    if (o.rim !== 0) {
+      const g = ctx.createConicGradient ? ctx.createConicGradient(t * 0.5 + seed, cx, cy) : ctx.createLinearGradient(x0, y0, x1, y1);
+      for (let i = 0; i <= 6; i++) g.addColorStop(i / 6, `hsla(${hue + span * Math.sin((i / 6) * TAU)},100%,75%,${(o.rim ?? 0.45) * (0.4 + 0.6 * Math.abs(Math.sin(i * 1.3 + seed)))})`);
+      ctx.lineWidth = o.rimW || 1.3;
+      ctx.strokeStyle = g;
+      ctx.stroke();
+    }
+    ctx.clip();
+    // inner glow: the body lit from within, brightest a little above centre
+    const gl = o.glow ?? 0.24;
+    if (gl) {
+      const gg = ctx.createRadialGradient(cx, cy - h * 0.15, 0, cx, cy, Math.max(w, h) * 0.6);
+      gg.addColorStop(0, `rgba(${col},${gl})`); gg.addColorStop(0.5, `rgba(${col},${gl * 0.35})`); gg.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = gg; ctx.fillRect(x0, y0, w, h);
+    }
+    const gap = o.gap || Math.max(w, h) / 34, ang = o.angle ?? 0.6, c = Math.cos(ang), sn = Math.sin(ang), L = Math.hypot(w, h);
+    ctx.beginPath();
+    for (let d = -L / 2; d <= L / 2; d += gap) {
+      ctx.moveTo(cx + c * d - sn * L, cy + sn * d + c * L);
+      ctx.lineTo(cx + c * d + sn * L, cy + sn * d - c * L);
+    }
+    ctx.lineWidth = 0.5; ctx.strokeStyle = o.line || 'rgba(220,235,255,0.07)'; ctx.stroke();
+    const n = o.speck ?? 60;
+    for (let i = 0; i < n; i++) dot(ctx, x0 + w * hash(i, seed), y0 + h * hash(i + 99, seed), 0.5 + hash(i + 7, seed), `rgba(${col},${0.08 + 0.22 * hash(i + 3, seed)})`);
+    const m = o.motes ?? 18;
+    for (let i = 0; i < m; i++) {
+      const y = y1 - h * frac(hash(i + 50, seed) + t * 0.04 * (0.5 + hash(i + 60, seed)));
+      const a = 0.25 + 0.6 * Math.max(0, Math.sin(t * 2 + i * 1.7));
+      dot(ctx, x0 + w * hash(i + 70, seed) + Math.sin(t + i) * w * 0.02, y, 1.1, `rgba(${col},${a})`);
+    }
+    // a few bright points that twinkle, like the light organs on the first creatures
+    const k = o.twinkle ?? 4, sz = Math.min(w, h);
+    for (let i = 0; i < k; i++) {
+      const tw = Math.max(0, Math.sin(t * 1.7 + i * 2.3 + seed)) ** 3, x = x0 + w * (0.2 + 0.6 * hash(i + 200, seed)), y = y0 + h * (0.2 + 0.6 * hash(i + 300, seed));
+      if (tw > 0.05) halo(ctx, x, y, sz * 0.09 * tw, `rgba(${col},${0.5 * tw})`);
+      dot(ctx, x, y, 1.4, `rgba(255,255,255,${0.25 + 0.7 * tw})`);
+    }
+    ctx.restore();
+  }
+
   /* ================================================================
    * SPECIES — each draws around its own origin in pixel units of r.
    * box = [x0, y0, x1, y1] extent in r units (used for framing + centering).
@@ -907,6 +959,10 @@
         ctx.quadraticCurveTo(b.x + Math.sin(t * 2 + f.off) * L * 0.3, b.y + L * 0.5, b.x + f.u * L * 0.25 + Math.sin(t * 1.6 + f.off) * L * 0.35, b.y + L);
       }
       ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(200,215,255,0.32)'; ctx.stroke();
+      for (let i = 0; i < this.fringe.length; i += 2) { // beads at the tips of the fringe
+        const f = this.fringe[i], b = this.rimPt(f.u, g), L = f.len * r;
+        dot(ctx, b.x + f.u * L * 0.25 + Math.sin(t * 1.6 + f.off) * L * 0.35, b.y + L, 0.8, 'rgba(215,230,255,0.5)');
+      }
 
       // bell: a wide shallow saucer
       ctx.beginPath();
@@ -919,6 +975,7 @@
       ctx.shadowColor = 'rgba(150,175,255,0.6)'; ctx.shadowBlur = r * 0.3;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(220,232,255,0.45)'; ctx.stroke();
+      skin(ctx, [-rx, y0 - ry, rx, y0 + ry * 0.16], t, { seed: 2, hue: 230, speck: 80, motes: 16, angle: 1.4 });
 
       // branching radial canals, seen across the top of the bell
       ctx.beginPath();
@@ -1017,6 +1074,7 @@
           prev = p;
         }
         ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(190,215,255,0.42)'; ctx.stroke();
+        for (let i = 3; i <= 20; i += 3) { const q = this.tentPt(u, i / 20, t); dot(ctx, q.x + u.side * r * 0.06, q.y + r * 0.05, 0.9, 'rgba(200,225,255,0.5)'); } // tentilla beads
         // bract: a clear leaf over the unit
         const bx = b.x - u.side * r * 0.08;
         ctx.beginPath();
@@ -1041,6 +1099,7 @@
         ctx.shadowColor = 'rgba(150,180,255,0.6)'; ctx.shadowBlur = r * 0.2;
         ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(220,232,255,0.5)'; ctx.stroke();
+        skin(ctx, [x - 0.3 * r, y - 0.42 * r, x + 0.3 * r, y + 0.42 * r], t, { seed: 3 + side, hue: 220, speck: 30, motes: 6, rim: 0.4 });
         // inner swimming cavity and oil canal
         ctx.beginPath(); ctx.ellipse(x + side * r * 0.03, y + r * 0.06, r * 0.17 * beat, r * 0.26 / beat, side * 0.18, 0, TAU);
         ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(200,220,255,0.3)'; ctx.stroke();
@@ -1097,6 +1156,7 @@
       ctx.shadowColor = 'rgba(255,170,210,0.5)'; ctx.shadowBlur = r * 0.25;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,220,235,0.45)'; ctx.stroke();
+      skin(ctx, [-0.75 * r, this.yAt(0), 0.75 * r, this.yAt(1)], t, { seed: 4, hue: 320, dot: '255,220,240', speck: 70, motes: 20, angle: 0 });
 
       // big gut cavity
       ctx.beginPath();
@@ -1240,6 +1300,7 @@
       ctx.fillStyle = g; ctx.fill();
       ctx.shadowColor = 'rgba(70,140,255,0.7)'; ctx.shadowBlur = r * 0.15;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(110,160,255,0.5)'; ctx.stroke();
+      skin(ctx, [-0.5 * r, this.vy(0), 0.5 * r, this.vy(1)], t, { seed: 5, hue: 215, dot: '150,200,255', speck: 30, motes: 10, angle: 1.57, line: 'rgba(140,190,255,0.09)' });
       ctx.shadowBlur = 0;
 
       // big head
@@ -1355,6 +1416,13 @@
       web.addColorStop(0, 'rgba(210,90,140,0.2)'); web.addColorStop(1, 'rgba(130,50,120,0.08)');
       ctx.fillStyle = web; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,170,210,0.45)'; ctx.stroke();
+      skin(ctx, [-1.6 * r, -0.3 * r, 1.6 * r, 1.6 * r], t, { seed: 6, hue: 330, dot: '255,210,230', speck: 60, motes: 12, rim: 0.35, angle: 1.57 });
+      ctx.beginPath(); // veins running out through the web
+      for (let a = 1; a < 8; a++) {
+        const p0 = pts[a - 1][14], p1 = pts[a][14];
+        ctx.moveTo(pts[a][2].x, pts[a][2].y); ctx.quadraticCurveTo((pts[a][8].x + (p0.x + p1.x) / 2) / 2, (pts[a][8].y + (p0.y + p1.y) / 2) / 2, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+      }
+      ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,200,225,0.25)'; ctx.stroke();
 
       // arms, lined on the inside with soft spines (cirri)
       for (const [i, a] of this.arms.entries()) {
@@ -1393,6 +1461,7 @@
       ctx.shadowColor = 'rgba(255,120,180,0.5)'; ctx.shadowBlur = r * 0.25;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,190,220,0.5)'; ctx.stroke();
+      skin(ctx, [-0.42 * r, -1.63 * r, 0.42 * r, -0.27 * r], t, { seed: 7, hue: 330, dot: '255,210,230', speck: 40, motes: 8 });
       for (const s of this.skin) dot(ctx, s.x * r, s.y * r, 0.7, `rgba(255,200,230,${0.1 + 0.15 * Math.max(0, Math.sin(t + s.f))})`);
 
       // large eyes
@@ -1473,6 +1542,7 @@
       sk.addColorStop(0, 'rgba(255,190,215,0.24)'); sk.addColorStop(1, 'rgba(255,150,190,0.08)');
       ctx.fillStyle = sk; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,210,228,0.5)'; ctx.stroke();
+      skin(ctx, [-1 * r, -0.1 * r, 1 * r, 0.85 * r], t, { seed: 8, hue: 340, dot: '255,225,235', speck: 40, motes: 8, angle: 1.57 });
 
       // arms inside the web, each lined with paired cirri
       for (const a of this.arms) {
@@ -1493,6 +1563,7 @@
       ctx.shadowColor = 'rgba(255,170,200,0.6)'; ctx.shadowBlur = r * 0.3;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,220,232,0.55)'; ctx.stroke();
+      skin(ctx, [-0.62 * r, -1.12 * r, 0.62 * r, 0.28 * r], t, { seed: 9, hue: 340, dot: '255,225,235', speck: 50, motes: 12 });
       for (const s of this.spots) {
         dot(ctx, Math.cos(s.a) * s.d * 0.55 * r, -0.42 * r + Math.sin(s.a) * s.d * 0.62 * r, 0.8, `rgba(255,230,240,${0.08 + 0.15 * Math.max(0, Math.sin(t + s.f))})`);
       }
@@ -1561,6 +1632,9 @@
       ctx.quadraticCurveTo(tb[0] + 0.25 * r, tb[1] + 0.12 * r, ...tb);
       ctx.fillStyle = 'rgba(130,180,255,0.08)'; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(180,210,255,0.45)'; ctx.stroke();
+      ctx.beginPath(); // fin rays
+      for (let i = 0; i < 9; i++) { const k = i / 8; ctx.moveTo(...tb); ctx.lineTo(tb[0] + lerp(0.42, 0.3, Math.sin(Math.PI * k)) * r, tb[1] + lerp(-(0.3 - tw), 0.28 + tw, k) * r); }
+      ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(190,220,255,0.3)'; ctx.stroke();
 
       // slim body, rim-lit
       ctx.beginPath();
@@ -1575,6 +1649,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(130,190,255,0.8)'; ctx.shadowBlur = r * 0.12;
       ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(180,215,255,0.6)'; ctx.stroke();
+      skin(ctx, [-1.55 * r, -0.3 * r, 1.3 * r, 0.25 * r], t, { seed: 10, hue: 210, dot: '170,210,255', speck: 40, motes: 6, angle: 1.2, gap: r * 0.07 });
       ctx.shadowBlur = 0;
       for (const s of this.skin) dot(ctx, ...P(s.x, s.y), 0.6, 'rgba(180,210,255,0.16)');
 
@@ -1703,6 +1778,7 @@
       ctx.shadowColor = 'rgba(255,60,100,0.6)'; ctx.shadowBlur = r * 0.25;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,150,170,0.5)'; ctx.stroke();
+      skin(ctx, [-rx, y0 - ry, rx, y0 + 0.14 * r], t, { seed: 11, hue: 350, span: 60, dot: '255,180,190', speck: 70, motes: 14, angle: 1.57 });
       ctx.beginPath(); ctx.ellipse(0, y0 - ry * 0.32, rx * 0.72, ry * 0.18, 0, Math.PI, 0);
       ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,170,185,0.45)'; ctx.stroke();
       ctx.beginPath(); ctx.ellipse(0, y0 - ry * 0.45, rx * 0.45, ry * 0.55, 0, Math.PI, 0);
@@ -1715,6 +1791,11 @@
         ctx.moveTo(u * rx * 0.48, y0 - ry * 0.46 * Math.sqrt(1 - u * u * 0.25)); ctx.lineTo(u * rx * 0.95, y0);
       }
       ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,160,180,0.22)'; ctx.stroke();
+      for (let i = 0; i < 8; i++) { // eight gonads glowing through the crown
+        const a = (i / 8) * TAU + 0.2, x = Math.cos(a) * rx * 0.62, y = y0 - ry * 0.12 + Math.sin(a) * r * 0.07;
+        ctx.beginPath(); ctx.ellipse(x, y, r * 0.11, r * 0.05, a, 0, TAU);
+        ctx.fillStyle = `rgba(255,150,90,${Math.sin(a) > 0 ? 0.35 : 0.18})`; ctx.fill();
+      }
 
       // the alarm display
       const al = this.alarm(t);
@@ -1770,6 +1851,9 @@
       ctx.beginPath();
       for (const tn of this.tent) for (let i = 0; i <= 18; i++) { const p = this.tentPt(tn, i / 18, t, g); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
       ctx.lineWidth = 0.45; ctx.strokeStyle = 'rgba(200,225,255,0.26)'; ctx.stroke();
+      for (let j = 0; j < this.tent.length; j += 2) for (const k of [0.25, 0.5, 0.75, 0.95]) { // nematocyst beads
+        const q = this.tentPt(this.tent[j], k, t, g); dot(ctx, q.x, q.y, 0.7, 'rgba(215,240,255,0.4)');
+      }
 
       // short mouth tube
       ctx.beginPath(); ctx.ellipse(0, y0 + r * 0.1, r * 0.12, r * 0.22, 0, 0, TAU);
@@ -1783,6 +1867,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(190,225,255,0.7)'; ctx.shadowBlur = r * 0.15;
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(225,240,255,0.6)'; ctx.stroke();
+      skin(ctx, [-rx, y0 - ry, rx, y0], t, { seed: 12, hue: 150, dot: '220,255,235', speck: 70, motes: 16, angle: 1.57, line: 'rgba(220,240,255,0.05)' });
       ctx.shadowBlur = 0;
 
       // a hundred straight radial canals: its signature
@@ -1852,6 +1937,11 @@
         ctx.lineWidth = 0.5; ctx.strokeStyle = `rgba(255,${190 + c * 6},140,0.22)`; ctx.stroke();
       }
 
+      for (let i = 0; i < this.hair.length; i += 3) { // stinging cells catching the light
+        const h = this.hair[i], k = frac(hash(i, 5) + t * 0.05), q = this.hairPt(h, k, t, g);
+        dot(ctx, q.x, q.y, 0.9, `rgba(255,235,190,${0.2 + 0.5 * Math.max(0, Math.sin(t * 3 + i))})`);
+      }
+
       // folded oral curtains
       for (const f of this.frills) {
         const pts = limb(ctx, (k) => ({ x: f.u * rx * 0.5 + Math.sin(t * 1.1 + f.off + k * 4) * k * r * 0.18, y: y0 + r * 0.1 + k * f.len * r }), 20,
@@ -1877,6 +1967,7 @@
       ctx.shadowColor = 'rgba(255,150,70,0.6)'; ctx.shadowBlur = r * 0.3;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,210,160,0.5)'; ctx.stroke();
+      skin(ctx, [-rx, y0 - ry, rx, y0 + 0.22 * r], t, { seed: 13, hue: 35, span: 50, dot: '255,220,180', speck: 80, motes: 16, angle: 1.57 });
       // star-shaped pattern of radiating lines on top
       ctx.beginPath();
       for (let i = 0; i < 16; i++) {
@@ -1933,6 +2024,10 @@
         x === -1.5 ? ctx.moveTo(x * r, y) : ctx.lineTo(x * r, y);
       }
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(170,210,255,0.3)'; ctx.stroke();
+      for (let i = 0; i < 18; i++) { // light glinting on the surface
+        const x = (-1.45 + i * 0.17) * r, a = Math.max(0, Math.sin(t * 2.4 + i * 1.9));
+        dot(ctx, x, -0.62 * r + Math.sin(x / r * 4 + t * 1.5) * 0.025 * r, 1, `rgba(220,240,255,${0.15 + 0.6 * a * a})`);
+      }
 
       // long fishing tentacles, beaded with stinging cells
       for (const tn of this.long) {
@@ -1967,6 +2062,7 @@
       ctx.shadowColor = 'rgba(170,150,255,0.7)'; ctx.shadowBlur = r * 0.25;
       ctx.fillStyle = gr; ctx.fill(); ctx.shadowBlur = 0;
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(220,220,255,0.6)'; ctx.stroke();
+      skin(ctx, [-1 * r, -0.32 * r, 1 * r, 0.26 * r], t, { seed: 14, hue: 260, dot: '230,220,255', speck: 50, motes: 12, angle: 0.25 });
       // the crest (sail): a pleated, ruffled ridge that grows out of the top of the float
       const bez = (p0, p1, p2, p3, u) => {
         const q = 1 - u;
@@ -2053,6 +2149,7 @@
       ctx.fillStyle = 'rgba(200,230,255,0.035)'; ctx.fill();
       ctx.shadowColor = 'rgba(200,230,255,0.5)'; ctx.shadowBlur = r * 0.1;
       ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(210,235,255,0.3)'; ctx.stroke();
+      skin(ctx, [-0.48 * r, -1.33 * r, 0.48 * r, 0.23 * r], t, { seed: 15, hue: 200, speck: 30, motes: 10, rim: 0.25, line: 'rgba(220,240,255,0.05)' });
       ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.ellipse(0, 0.1 * r, 0.32 * r, 0.16 * r, 0, 0, TAU);
       ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(210,235,255,0.2)'; ctx.stroke();
@@ -2120,6 +2217,9 @@
       ctx.closePath();
       ctx.fillStyle = 'rgba(120,180,255,0.08)'; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(170,210,255,0.4)'; ctx.stroke();
+      ctx.beginPath(); // tail rays
+      for (let i = 0; i < 9; i++) { const k = i / 8; ctx.moveTo(...tb); ctx.lineTo(tb[0] + lerp(0.45, 0.32, Math.sin(Math.PI * k)) * r, tb[1] + lerp(-(0.35 - tail), 0.35 + tail, k) * r); }
+      ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(180,215,255,0.3)'; ctx.stroke();
 
       // stout, dark body
       ctx.beginPath();
@@ -2133,6 +2233,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(140,190,255,0.7)'; ctx.shadowBlur = r * 0.1;
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(170,210,255,0.55)'; ctx.stroke();
+      skin(ctx, [-1.15 * r, -0.4 * r, 1.22 * r, 0.42 * r], t, { seed: 16, hue: 210, dot: '170,210,255', speck: 40, motes: 6, angle: 1.3, gap: r * 0.08 });
       ctx.shadowBlur = 0;
       // scale pattern
       ctx.beginPath();
@@ -2152,6 +2253,7 @@
       ctx.fillStyle = 'rgba(150,255,200,0.05)'; ctx.fill();
       ctx.shadowColor = 'rgba(150,255,210,0.6)'; ctx.shadowBlur = r * 0.12;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(190,255,220,0.45)'; ctx.stroke();
+      skin(ctx, [-1.15 * r, -1 * r, 0.15 * r, -0.08 * r], t, { seed: 17, hue: 140, span: 80, dot: '200,255,225', speck: 12, motes: 8, rim: 0.55, line: 'rgba(200,255,225,0.04)' });
       ctx.shadowBlur = 0;
       ctx.beginPath(); ctx.ellipse(-0.6 * r, -0.62 * r, 0.25 * r, 0.06 * r, -0.4, 0, TAU);
       ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fill();
@@ -2214,6 +2316,10 @@
       ctx.beginPath();
       for (let i = 2; i < 40; i += 2) { const n = normalAt(pts, i), w = 0.05 * r * (1 - i / 50); ctx.moveTo(pts[i].x + n.x * w, pts[i].y + n.y * w); ctx.lineTo(pts[i].x - n.x * w, pts[i].y - n.y * w); }
       ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(170,200,255,0.15)'; ctx.stroke();
+      for (let i = 4; i < 48; i += 3) { // lateral line organs pulsing toward the tail
+        const n = normalAt(pts, i), a = 0.2 + 0.7 * Math.max(0, Math.sin(t * 3 - i * 0.3)) ** 2;
+        dot(ctx, pts[i].x + n.x * 0.025 * r, pts[i].y + n.y * 0.025 * r, 0.9, `rgba(180,215,255,${a})`);
+      }
       // glowing tail organ
       const tip = pts[pts.length - 1], tg = 0.6 + 0.4 * Math.sin(t * 3.1);
       halo(ctx, tip.x, tip.y, 0.25 * r, `rgba(255,90,140,${0.45 * tg})`);
@@ -2232,6 +2338,7 @@
       ctx.fillStyle = `rgba(110,140,220,${0.12 + 0.08 * gp})`; ctx.fill();
       ctx.shadowColor = 'rgba(150,190,255,0.6)'; ctx.shadowBlur = r * 0.1;
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(190,215,255,0.6)'; ctx.stroke();
+      skin(ctx, [-1.55 * r, -0.7 * r, -0.35 * r, 1.1 * r], t, { seed: 18, hue: 230, speck: 40, motes: 10, angle: 0.3 });
       ctx.shadowBlur = 0;
       // jaw bones
       ctx.beginPath();
@@ -2302,6 +2409,7 @@
         ctx.fillStyle = 'rgba(170,215,255,0.14)'; ctx.fill();
         ctx.shadowColor = 'rgba(170,220,255,0.6)'; ctx.shadowBlur = r * 0.08;
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(210,235,255,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+        skin(ctx, [Math.min(0, side * 0.8 * r), -0.32 * r, Math.max(0, side * 0.8 * r), 0.22 * r], t, { seed: 20 + side, hue: 190, speck: 14, motes: 4, rim: 0.5 });
         ctx.beginPath();
         for (let i = 1; i < 5; i++) { ctx.moveTo(side * 0.05 * r, 0.03 * r); ctx.quadraticCurveTo(side * 0.35 * r, (-0.15 + i * 0.05) * r, side * (0.55 + i * 0.05) * r, (-0.12 + i * 0.06) * r); }
         ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(210,235,255,0.25)'; ctx.stroke();
@@ -2318,6 +2426,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(180,220,255,0.6)'; ctx.shadowBlur = r * 0.1;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(215,235,255,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+      skin(ctx, [-0.34 * r, -0.95 * r, 0.34 * r, 1.05 * r], t, { seed: 19, hue: 200, speck: 30, motes: 14, angle: 0 });
       for (const s of this.specks) dot(ctx, s.u * this.half(s.y) * 0.8, s.y * r, 0.7, `rgba(220,240,255,${0.15 + 0.2 * Math.max(0, Math.sin(t + s.f))})`);
 
       // the orange-red gut glowing in the middle: its signature
@@ -2401,6 +2510,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(80,150,255,0.8)'; ctx.shadowBlur = r * 0.12;
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(170,215,255,0.7)'; ctx.stroke(); ctx.shadowBlur = 0;
+      skin(ctx, [-1 * r, -0.4 * r, 1.4 * r, 0.4 * r], t, { seed: 22, hue: 215, dot: '200,225,255', speck: 40, motes: 6, angle: 1.57, gap: r * 0.05 });
       ctx.beginPath(); pts.slice(0, 36).forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(30,80,220,0.7)'; ctx.stroke(); // the dark foot stripe
 
@@ -2464,6 +2574,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(255,210,170,0.6)'; ctx.shadowBlur = r * 0.15;
       ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,230,210,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+      skin(ctx, [cx - r, cy - r, cx + r, cy + r], t, { seed: 23, hue: 30, span: 160, dot: '255,235,220', speck: 50, motes: 6, line: 'rgba(255,235,215,0.05)' });
 
       // tiger stripes curving out from the centre, on the upper half of the shell
       ctx.beginPath();
@@ -2476,6 +2587,16 @@
         }
       }
       ctx.lineWidth = 0.05 * r; ctx.strokeStyle = 'rgba(190,100,60,0.45)'; ctx.stroke();
+      ctx.beginPath(); // fine growth lines following the spiral
+      for (const f of [0.18, 0.36, 0.54, 0.72, 0.88]) {
+        for (let th = this.end - TAU + 0.2; th <= this.end; th += 0.06) {
+          const rr = lerp(this.spiral(th - TAU), this.spiral(th), f);
+          th === this.end - TAU + 0.2 ? ctx.moveTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr) : ctx.lineTo(cx + Math.cos(th) * rr, cy + Math.sin(th) * rr);
+        }
+      }
+      ctx.lineWidth = 0.4; ctx.strokeStyle = 'rgba(255,235,215,0.16)'; ctx.stroke();
+      // mother-of-pearl sheen inside the opening
+      halo(ctx, cx - 0.85 * r, cy + 0.22 * r, 0.3 * r, `hsla(${(t * 30) % 360},80%,80%,0.18)`);
 
       // chambers seen through the shell: septa and the siphuncle, in scanner style
       ctx.beginPath();
@@ -2550,6 +2671,12 @@
       ctx.closePath();
       ctx.fillStyle = 'rgba(255,200,160,0.1)'; ctx.fill();
       ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,220,190,0.45)'; ctx.stroke();
+      ctx.beginPath(); // fin rays across the skirt
+      for (let i = 1; i < 60; i += 2) {
+        const v = i / 60;
+        for (const sd of [-1, 1]) { const x = sd * this.half(v); ctx.moveTo(x, this.vy(v)); ctx.lineTo(x + sd * (0.12 * r + Math.sin(v * 22 - t * 6 + (sd > 0 ? 0 : 1)) * 0.03 * r), this.vy(v)); }
+      }
+      ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,225,200,0.25)'; ctx.stroke();
 
       // mantle
       ctx.beginPath();
@@ -2559,6 +2686,7 @@
       ctx.fillStyle = 'rgba(255,190,150,0.16)'; ctx.fill();
       ctx.shadowColor = 'rgba(255,190,150,0.5)'; ctx.shadowBlur = r * 0.12;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,225,200,0.6)'; ctx.stroke(); ctx.shadowBlur = 0;
+      skin(ctx, [-0.55 * r, this.vy(0), 0.55 * r, this.vy(1)], t, { seed: 24, hue: 170, span: 150, dot: '255,230,210', speck: 50, motes: 10, angle: 0 });
       // cuttlebone outline inside
       ctx.beginPath(); ctx.ellipse(0, this.vy(0.45), this.half(0.45) * 0.45, 0.72 * r, 0, 0, TAU);
       ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,240,225,0.2)'; ctx.stroke();
@@ -2637,6 +2765,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(140,190,255,0.7)'; ctx.shadowBlur = r * 0.12;
       ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(180,215,255,0.65)'; ctx.stroke(); ctx.shadowBlur = 0;
+      skin(ctx, [-1.6 * r, -0.65 * r, 1.6 * r, 0.62 * r], t, { seed: 25, hue: 210, dot: '200,225,255', speck: 90, motes: 10, angle: 0.15 });
 
       // wing rays: faint lines out to the tips
       ctx.beginPath();
@@ -2667,6 +2796,12 @@
       }
       ctx.beginPath(); ctx.moveTo(-0.22 * r, -0.63 * r); ctx.quadraticCurveTo(0, -0.58 * r, 0.22 * r, -0.63 * r);
       ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(200,225,255,0.5)'; ctx.stroke(); // wide mouth
+      for (const side of [-1, 1]) { // spiracles behind the eyes, white tips on the wings
+        ctx.beginPath(); ctx.ellipse(side * 0.28 * r, -0.4 * r, 0.04 * r, 0.02 * r, side * 0.4, 0, TAU);
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(200,225,255,0.45)'; ctx.stroke();
+        const w = this.wing(side, t);
+        halo(ctx, w.x, w.y, 0.12 * r, 'rgba(220,235,255,0.25)');
+      }
     }
 
     anchors(t) {
@@ -2724,6 +2859,7 @@
       ctx.fillStyle = gr; ctx.fill();
       ctx.shadowColor = 'rgba(255,200,120,0.6)'; ctx.shadowBlur = r * 0.12;
       ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,225,170,0.65)'; ctx.stroke(); ctx.shadowBlur = 0;
+      skin(ctx, [-0.8 * r, -1.3 * r, 0.5 * r, 1.25 * r], t, { seed: 26, hue: 40, span: 50, dot: '255,235,200', speck: 70, motes: 8, angle: 0.9 });
 
       // bony rings across the body and tail
       ctx.beginPath();
@@ -2810,6 +2946,7 @@
       ctx.fillStyle = `rgba(100,140,210,${0.2 * back})`; ctx.fill();
       ctx.shadowColor = 'rgba(140,200,255,0.6)'; ctx.shadowBlur = r * 0.1;
       ctx.lineWidth = 1; ctx.strokeStyle = `rgba(190,220,255,${0.6 * back})`; ctx.stroke(); ctx.shadowBlur = 0;
+      skin(ctx, [x0 - 0.95 * r, y0 - 0.35 * r, x0 + 0.95 * r, y0 + 0.35 * r], t, { seed: 27 + f.off * 10, hue: 190, span: 90, dot: '200,230,255', speck: 18, motes: 3, rim: 0.5 * back, angle: 1.2, gap: r * 0.09 });
       // big eye
       const e = Q(-0.68, -0.06);
       halo(ctx, ...e, 0.16 * r, `rgba(150,220,255,${0.3 * back})`);

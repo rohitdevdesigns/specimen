@@ -34,7 +34,7 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 
 ## One file or many?
 
-The library is a single file, about 38 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
+The library is a single file, about 41 KB compressed, because one link that covers everything is the easiest thing to paste. When it passes roughly 40 KB, split it so each creature loads only when used. The tag people have already pasted should keep working.
 
 New creatures should share movement with existing ones (the rigs listed in `specimens-data.js`). That is what makes 55 of them realistic.
 
