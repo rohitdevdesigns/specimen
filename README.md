@@ -26,7 +26,7 @@ Size it with CSS. The background is transparent.
 | `position` | `on` | Live x and y on each tag and beside the pointer |
 | `label` | Text | Description for screen readers; without it the creature is decoration |
 
-`Specimen.parts('medusa')` lists a creature's part names. Scanner colours and font: `--hud-color`, `--hud-accent`, `--hud-font` in CSS.
+`Specimen.parts('medusa')` lists a creature's part names. The scanner takes its colour from the creature, or from `color` when you set one. To choose your own, set `--hud-color`, `--hud-accent` and `--hud-font` in CSS.
 
 From JavaScript: `Specimen.add('#hero', { name: 'squid', speed: 0.5 })`.
 
@@ -34,7 +34,7 @@ In React, copy `specimen-scan.all.js` (every creature in one file) into your pro
 
 ## How loading works
 
-`specimen-scan.js` is the tag and the scanner, about 9 KB compressed. Each creature is its own file in `creatures/`, 2 to 3 KB (the dragons about 6 KB), fetched the first time a page uses it. `Specimen.load('squid')` fetches one ahead of time. If you host the files yourself, keep `creatures/` next to `specimen-scan.js`, or set `Specimen.base` to where they are.
+`specimen-scan.js` is the tag and the scanner, about 9 KB compressed. Each creature is its own file in `creatures/`, 2 to 3 KB (the dragons 7 to 9 KB), fetched the first time a page uses it. `Specimen.load('squid')` fetches one ahead of time. If you host the files yourself, keep `creatures/` next to `specimen-scan.js`, or set `Specimen.base` to where they are.
 
 ## Work on this site
 

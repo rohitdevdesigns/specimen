@@ -24,6 +24,15 @@
   const clamp01 = (x) => Math.max(0, Math.min(1, x));
   const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 
+  // HUD colours follow the creature on screen: set each frame from its hue
+  let HUE = 186;
+  const hueOf = (c) => { const h = window.Specimen.hue && c ? window.Specimen.hue(c) : null; return h && h.s ? h.h : 186; };
+  const mixHue = (a, b, k) => { const d = ((b - a + 540) % 360) - 180; return (a + d * k + 360) % 360; };
+  const ACC = (a) => `hsla(${HUE | 0},95%,72%,${a})`;   // accent: pointer, frame, locked tags
+  const HOT = (a) => `hsla(${HUE | 0},100%,90%,${a})`;  // bright accent text
+  const INK = (a) => `hsla(${HUE | 0},45%,94%,${a})`;   // tag text and brackets
+  const DIM = (a) => `hsla(${HUE | 0},30%,80%,${a})`;   // secondary readouts
+
   /* ---------------- drawing helpers ---------------- */
 
   function dot(ctx, x, y, r, color) {
@@ -103,7 +112,7 @@
       const fadeOut = Math.min(1, (this.life - age) / 0.3);
       const zoom = 1 + Math.max(0, 1 - age / 0.25) * 1.2;
       const s = this.size * zoom * this.grow, x = this.px, y = this.py;
-      const ink = this.locked ? 'rgba(111,243,255,0.95)' : 'rgba(235,242,255,0.9)';
+      const ink = this.locked ? ACC(0.95) : INK(0.9);
 
       ctx.save();
       ctx.globalAlpha = Math.max(0, fadeOut);
@@ -128,19 +137,19 @@
       const shown = label.slice(0, Math.ceil(label.length * Math.min(1, age / 0.4)));
 
       if (this.filled || this.locked) {
-        ctx.fillStyle = this.locked ? 'rgba(111,243,255,0.16)' : 'rgba(190,200,220,0.28)';
+        ctx.fillStyle = this.locked ? ACC(0.16) : DIM(0.28);
         ctx.fillRect(lx - 3, ly - 15, tw + 6, 34);
       }
-      ctx.fillStyle = this.locked ? 'rgba(200,255,255,1)' : 'rgba(245,248,255,0.95)';
+      ctx.fillStyle = this.locked ? HOT(1) : INK(0.95);
       ctx.fillText(shown, lx, ly);
       ctx.font = `14px ${HUD_FONT}`;
-      ctx.fillStyle = this.locked ? 'rgba(111,243,255,0.85)' : 'rgba(180,195,225,0.7)';
+      ctx.fillStyle = this.locked ? ACC(0.85) : DIM(0.7);
       ctx.fillText(this.locked ? `LOCKED  X0 ${pad(x)}  Y0 ${pad(y)}` : `X0 ${pad(x)}  Y0 ${pad(y)}`, lx, ly + 13);
 
       ctx.beginPath();
       ctx.moveTo(x + (this.side * s) / 2, y - s / 2);
       ctx.lineTo(this.side > 0 ? lx - 3 : lx + tw + 3, ly + 2);
-      ctx.strokeStyle = this.locked ? 'rgba(111,243,255,0.5)' : 'rgba(200,215,255,0.35)';
+      ctx.strokeStyle = this.locked ? ACC(0.5) : DIM(0.35);
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
@@ -273,6 +282,7 @@
         }
       }
       const p = state === 'morph' ? (t - morphStart) / MORPH : 0;
+      HUE = state === 'morph' && next ? mixHue(hueOf(cur), hueOf(next), smooth(p)) : hueOf(cur);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
@@ -323,21 +333,21 @@
       const bh = sp ? (cur.box[3] - cur.box[1]) * R : lerp((cur.box[3] - cur.box[1]) * R, (next.box[3] - next.box[1]) * R, smooth(p));
       const fx = scene.pos.x - bw / 2 - 16, fy = scene.pos.y - bh / 2 - 16, fw = bw + 32, fh = bh + 32;
       ctx.lineWidth = 1;
-      ctx.strokeStyle = state === 'morph' ? `rgba(111,243,255,${0.3 + 0.4 * Math.abs(Math.sin(t * 14))})` : 'rgba(111,243,255,0.35)';
+      ctx.strokeStyle = state === 'morph' ? ACC(0.3 + 0.4 * Math.abs(Math.sin(t * 14))) : ACC(0.35);
       brackets(ctx, fx, fy, fw, fh, 14);
       ctx.font = `14px ${HUD_FONT}`;
-      ctx.fillStyle = 'rgba(111,243,255,0.8)';
+      ctx.fillStyle = ACC(0.8);
       const n = String(idx + 1).padStart(2, '0');
       if (state === 'morph') {
         const pct = Math.round(clamp01(p) * 100), bars = Math.round(clamp01(p) * 10);
         ctx.fillText(`RECLASSIFYING ${'▮'.repeat(bars)}${'▯'.repeat(10 - bars)} ${pct}%`, fx, fy - 6);
         const sy = fy + fh * smooth(p);
         const sg = ctx.createLinearGradient(0, sy - 30, 0, sy);
-        sg.addColorStop(0, 'rgba(111,243,255,0)');
-        sg.addColorStop(1, 'rgba(111,243,255,0.22)');
+        sg.addColorStop(0, ACC(0));
+        sg.addColorStop(1, ACC(0.22));
         ctx.fillStyle = sg;
         ctx.fillRect(fx, sy - 30, fw, 30);
-        ctx.fillStyle = 'rgba(180,250,255,0.8)';
+        ctx.fillStyle = HOT(0.8);
         ctx.fillRect(fx, sy, fw, 1);
       } else if (!mini) {
         ctx.fillText(`SPECIMEN ${n} // ${cur.taxon} — LOCK`, Math.max(8, fx), Math.max(14, fy - 6));
@@ -374,7 +384,7 @@
 
       // pointer crosshair inside the specimen frame
       if (lp && lp.x > fx && lp.x < fx + fw && lp.y > fy && lp.y < fy + fh) {
-        ctx.strokeStyle = 'rgba(111,243,255,0.55)';
+        ctx.strokeStyle = ACC(0.55);
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(lp.x - 14, lp.y); ctx.lineTo(lp.x - 5, lp.y);
@@ -383,14 +393,14 @@
         ctx.moveTo(lp.x, lp.y + 5); ctx.lineTo(lp.x, lp.y + 14);
         ctx.stroke();
         ctx.font = `13px ${HUD_FONT}`;
-        ctx.fillStyle = 'rgba(111,243,255,0.7)';
+        ctx.fillStyle = ACC(0.7);
         ctx.fillText(`${pad(lp.x)}:${pad(lp.y)}`, lp.x + 10, lp.y + 22);
       }
 
       // corner readouts
       frame++;
       ctx.font = `14px ${HUD_FONT}`;
-      ctx.fillStyle = 'rgba(180,195,225,0.55)';
+      ctx.fillStyle = DIM(0.55);
       ctx.textAlign = 'right';
       if (mini) {
         ctx.fillText(`${cur.taxon} · LIVE`, w - 14, h - 14);

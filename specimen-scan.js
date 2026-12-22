@@ -21,7 +21,8 @@
  *   position  on: show live x and y coordinates on the tags and beside the pointer
  *   label   text for screen readers; without it the creature is treated as decoration
  *
- * Scanner colours and font can be changed in CSS with --hud-color, --hud-accent and --hud-font.
+ * The scanner takes its colour from the creature (or from color="..."). Override it in CSS with
+ * --hud-color and --hud-accent, and the font with --hud-font.
  * Each creature is its own small file in creatures/, fetched the first time a page uses it.
  * For bundlers or offline use, take specimen-scan.all.js instead: every creature in one file.
  * Specimen.load('squid') fetches one ahead of time; Specimen.base changes where files come from.
@@ -183,6 +184,35 @@
   const slug = (label) => label.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
   const partsOf = (name) => (species[name] ? new species[name](1).anchors(0).map((a) => slug(a.label)) : []);
   let nextTag = 12080;
+  // The HUD takes its hue from the creature: draw it once, small, and average the colour of its glow
+  const hues = new WeakMap();
+  function hueOf(Species) {
+    if (hues.has(Species)) return hues.get(Species);
+    let hsl = null;
+    try {
+      const n = 96, cv = document.createElement('canvas'); cv.width = cv.height = n;
+      const g = cv.getContext('2d', { willReadFrequently: true }), c = new Species(10), b = c.box;
+      const k = (n * 0.9) / Math.max(b[2] - b[0], b[3] - b[1]) / 10;
+      g.translate(n / 2, n / 2); g.scale(k, k); g.translate(-((b[0] + b[2]) / 2) * 10, -((b[1] + b[3]) / 2) * 10);
+      g.globalCompositeOperation = 'lighter';
+      c.draw(g, 1.3);
+      const d = g.getImageData(0, 0, n, n).data;
+      let R = 0, G = 0, B = 0, W = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]), w = d[i + 3] * (sat + 8);
+        R += d[i] * w; G += d[i + 1] * w; B += d[i + 2] * w; W += w;
+      }
+      if (W) {
+        const r = R / W / 255, gg = G / W / 255, bb = B / W / 255, mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb), dl = mx - mn;
+        let h = 0;
+        if (dl > 0.01) h = (mx === r ? ((gg - bb) / dl) % 6 : mx === gg ? (bb - r) / dl + 2 : (r - gg) / dl + 4) * 60;
+        hsl = { h: (h + 360) % 360, s: dl > 0.03 ? 1 : 0 };
+      }
+    } catch (e) { /* a creature that cannot be sampled keeps the default HUD colours */ }
+    hues.set(Species, hsl);
+    return hsl;
+  }
+
   function brackets(ctx, x, y, w, h, n) {
     ctx.beginPath();
     ctx.moveTo(x, y + n); ctx.lineTo(x, y); ctx.lineTo(x + n, y);
@@ -426,8 +456,11 @@
       const g = this._labels.getContext('2d'), c = this._creature, w = this._w, h = this._h, r = c.r;
       const still = this._still, now = this._clock, css = getComputedStyle(this);
       const prop = (name) => css.getPropertyValue(name).trim();
-      const ink = prop('--hud-color') || (this._light ? '#141a24' : '#ebf2ff');
-      const accent = prop('--hud-accent') || (this._light ? '#0b7a8c' : '#6ff3ff');
+      // pointer, frame and tags follow the creature's colour (or the chosen colour); CSS can still override
+      const hue = hueOf(c.constructor), L = this._light;
+      const tint = hue && hue.s ? (l, sat) => `hsl(${hue.h.toFixed(0)} ${sat}% ${l}%)` : null;
+      const ink = prop('--hud-color') || (tint ? tint(L ? 14 : 93, L ? 35 : 45) : (L ? '#141a24' : '#ebf2ff'));
+      const accent = prop('--hud-accent') || this._color || (tint ? tint(L ? 32 : 72, L ? 75 : 95) : (L ? '#0b7a8c' : '#6ff3ff'));
       const face = prop('--hud-font') || (document.fonts && document.fonts.check('18px VT323') ? 'VT323' : '');
       const font = (px1, px2) => (face ? `${px1}px ${face}, ui-monospace, monospace` : `${px2}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`);
       g.setTransform(this._dpr, 0, 0, this._dpr, 0, 0);
@@ -582,7 +615,8 @@
     return el;
   }
 
-  const api = { version: '1.5.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot } };
+  const api = { version: '1.5.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot },
+    hue: (x) => hueOf(typeof x === 'function' ? x : x.constructor) };
   // where creature files are fetched from; set it if you host the files somewhere else
   Object.defineProperty(api, 'base', { get: () => base, set: (v) => { base = new URL(v, location.href).href.replace(/\/?$/, '/'); } });
   window.Specimen = api;

@@ -22,7 +22,8 @@
  *   position  on: show live x and y coordinates on the tags and beside the pointer
  *   label   text for screen readers; without it the creature is treated as decoration
  *
- * Scanner colours and font can be changed in CSS with --hud-color, --hud-accent and --hud-font.
+ * The scanner takes its colour from the creature (or from color="..."). Override it in CSS with
+ * --hud-color and --hud-accent, and the font with --hud-font.
  * Each creature is its own small file in creatures/, fetched the first time a page uses it.
  * For bundlers or offline use, take specimen-scan.all.js instead: every creature in one file.
  * Specimen.load('squid') fetches one ahead of time; Specimen.base changes where files come from.
@@ -184,6 +185,35 @@
   const slug = (label) => label.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
   const partsOf = (name) => (species[name] ? new species[name](1).anchors(0).map((a) => slug(a.label)) : []);
   let nextTag = 12080;
+  // The HUD takes its hue from the creature: draw it once, small, and average the colour of its glow
+  const hues = new WeakMap();
+  function hueOf(Species) {
+    if (hues.has(Species)) return hues.get(Species);
+    let hsl = null;
+    try {
+      const n = 96, cv = document.createElement('canvas'); cv.width = cv.height = n;
+      const g = cv.getContext('2d', { willReadFrequently: true }), c = new Species(10), b = c.box;
+      const k = (n * 0.9) / Math.max(b[2] - b[0], b[3] - b[1]) / 10;
+      g.translate(n / 2, n / 2); g.scale(k, k); g.translate(-((b[0] + b[2]) / 2) * 10, -((b[1] + b[3]) / 2) * 10);
+      g.globalCompositeOperation = 'lighter';
+      c.draw(g, 1.3);
+      const d = g.getImageData(0, 0, n, n).data;
+      let R = 0, G = 0, B = 0, W = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]), w = d[i + 3] * (sat + 8);
+        R += d[i] * w; G += d[i + 1] * w; B += d[i + 2] * w; W += w;
+      }
+      if (W) {
+        const r = R / W / 255, gg = G / W / 255, bb = B / W / 255, mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb), dl = mx - mn;
+        let h = 0;
+        if (dl > 0.01) h = (mx === r ? ((gg - bb) / dl) % 6 : mx === gg ? (bb - r) / dl + 2 : (r - gg) / dl + 4) * 60;
+        hsl = { h: (h + 360) % 360, s: dl > 0.03 ? 1 : 0 };
+      }
+    } catch (e) { /* a creature that cannot be sampled keeps the default HUD colours */ }
+    hues.set(Species, hsl);
+    return hsl;
+  }
+
   function brackets(ctx, x, y, w, h, n) {
     ctx.beginPath();
     ctx.moveTo(x, y + n); ctx.lineTo(x, y); ctx.lineTo(x + n, y);
@@ -427,8 +457,11 @@
       const g = this._labels.getContext('2d'), c = this._creature, w = this._w, h = this._h, r = c.r;
       const still = this._still, now = this._clock, css = getComputedStyle(this);
       const prop = (name) => css.getPropertyValue(name).trim();
-      const ink = prop('--hud-color') || (this._light ? '#141a24' : '#ebf2ff');
-      const accent = prop('--hud-accent') || (this._light ? '#0b7a8c' : '#6ff3ff');
+      // pointer, frame and tags follow the creature's colour (or the chosen colour); CSS can still override
+      const hue = hueOf(c.constructor), L = this._light;
+      const tint = hue && hue.s ? (l, sat) => `hsl(${hue.h.toFixed(0)} ${sat}% ${l}%)` : null;
+      const ink = prop('--hud-color') || (tint ? tint(L ? 14 : 93, L ? 35 : 45) : (L ? '#141a24' : '#ebf2ff'));
+      const accent = prop('--hud-accent') || this._color || (tint ? tint(L ? 32 : 72, L ? 75 : 95) : (L ? '#0b7a8c' : '#6ff3ff'));
       const face = prop('--hud-font') || (document.fonts && document.fonts.check('18px VT323') ? 'VT323' : '');
       const font = (px1, px2) => (face ? `${px1}px ${face}, ui-monospace, monospace` : `${px2}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`);
       g.setTransform(this._dpr, 0, 0, this._dpr, 0, 0);
@@ -583,7 +616,8 @@
     return el;
   }
 
-  const api = { version: '1.5.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot } };
+  const api = { version: '1.5.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot },
+    hue: (x) => hueOf(typeof x === 'function' ? x : x.constructor) };
   // where creature files are fetched from; set it if you host the files somewhere else
   Object.defineProperty(api, 'base', { get: () => base, set: (v) => { base = new URL(v, location.href).href.replace(/\/?$/, '/'); } });
   window.Specimen = api;
@@ -3636,7 +3670,7 @@
       constructor(r) {
         this.r = r; this.ph = rand(0, TAU);
         this.taxon = 'WYRM';
-        this.box = [-3.25, -2.9, 2.2, 1.85];
+        this.box = [-3.3, -2.9, 2.2, 1.85];
         this.embers = Array.from({ length: 26 }, (_, i) => ({ x: rand(-1.8, 2), f: rand(0, 1), s: rand(0.6, 1.6), off: rand(0, TAU) }));
       }
 
@@ -3671,6 +3705,8 @@
 
       // fire comes in bursts: 2.5 s out of every 9
       breath(t) { const c = (t + this.ph * 3) % 9; return c > 5.5 && c < 8 ? Math.sin(((c - 5.5) / 2.5) * Math.PI) : 0; }
+      // the gland in the chest glows brighter in the seconds before a burst, then drains
+      charge(t) { const c = (t + this.ph * 3) % 9; return c < 3.5 ? 0.15 : c < 5.5 ? 0.15 + 0.85 * ((c - 3.5) / 2) ** 2 : c < 7 ? 1 - (c - 5.5) / 1.5 * 0.85 : 0.15; }
 
       // head frame: origin at the first spine point, x forward along the neck
       headFrame(pts) {
@@ -3720,6 +3756,21 @@
           }
         }
         ctx.lineWidth = 0.6; ctx.strokeStyle = `rgba(255,160,130,${0.28 * alpha})`; ctx.stroke();
+        // stretch lines: the membrane sags in arcs between the fingers
+        ctx.beginPath();
+        const rays = [[S0, E], ...F.map((f) => [W, f]), [W, B]];
+        for (const k of [0.3, 0.5, 0.68, 0.84]) {
+          for (let i = 1; i < rays.length; i++) {
+            const [a0, a1] = rays[i - 1], [b0, b1] = rays[i];
+            const p = [lerp(a0[0], a1[0], k), lerp(a0[1], a1[1], k)], q = [lerp(b0[0], b1[0], k), lerp(b0[1], b1[1], k)];
+            const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+            ctx.moveTo(...p); ctx.quadraticCurveTo(lerp(m[0], W[0], -0.08), lerp(m[1], W[1], -0.08), ...q);
+          }
+        }
+        ctx.lineWidth = 0.45; ctx.strokeStyle = `rgba(255,190,160,${0.2 * alpha})`; ctx.stroke();
+        // a shimmer sweeping across the membrane as it beats
+        const sk = frac(t * 0.35), sp = [lerp(W[0], B[0], sk), lerp(W[1], B[1], sk)];
+        halo(ctx, ...sp, 0.35 * r * scale, `rgba(255,170,140,${0.12 * alpha})`);
         // arm and finger bones, with knuckle joints
         ctx.beginPath();
         ctx.moveTo(...S0); ctx.lineTo(...E); ctx.lineTo(...W);
@@ -3728,6 +3779,10 @@
         ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(255,235,210,${0.7 * alpha})`; ctx.stroke();
         for (const p of [E, W, ...F]) dot(ctx, ...p, 1.8, `rgba(255,220,180,${0.8 * alpha})`);
         for (const f of F) { const j = [lerp(W[0], f[0], 0.55), lerp(W[1], f[1], 0.55)]; dot(ctx, ...j, 1.2, `rgba(255,210,170,${0.6 * alpha})`); }
+        for (const f of F) halo(ctx, ...f, 0.05 * r, `rgba(255,200,150,${0.4 * alpha})`); // glowing finger tips
+        // spur on the elbow
+        ctx.beginPath(); ctx.moveTo(...E); ctx.lineTo(E[0] - 0.06 * r, E[1] - 0.1 * r * scale);
+        ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(255,235,210,${0.7 * alpha})`; ctx.stroke();
         // thumb claw at the wrist
         ctx.beginPath(); ctx.moveTo(...W); ctx.quadraticCurveTo(W[0] - 0.1 * r, W[1] - 0.02 * r, W[0] - 0.12 * r, W[1] + 0.07 * r);
         ctx.lineWidth = 1.6; ctx.strokeStyle = `rgba(255,240,220,${0.8 * alpha})`; ctx.stroke();
@@ -3744,6 +3799,20 @@
         ctx.beginPath(); ctx.moveTo(...H); ctx.lineTo(...K); ctx.lineTo(...A);
         ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(255,200,170,${0.5 * alpha})`; ctx.stroke();
         dot(ctx, ...K, 1.8, `rgba(255,210,170,${0.6 * alpha})`);
+        // scale bands across the limb, and the curve of the thigh muscle
+        ctx.beginPath();
+        for (const [a, b, n0, w0] of [[H, K, 6, thick], [K, A, 5, thick * 0.55]]) {
+          const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+          for (let j = 1; j < n0; j++) {
+            const c = [lerp(a[0], b[0], j / n0), lerp(a[1], b[1], j / n0)], ww = r * w0 * 0.75 * (1 - (j / n0) * 0.3);
+            ctx.moveTo(c[0] - nx * ww, c[1] - ny * ww); ctx.quadraticCurveTo(c[0] + dx / l * 3, c[1] + dy / l * 3, c[0] + nx * ww, c[1] + ny * ww);
+          }
+        }
+        if (kind === 'hind') { ctx.moveTo(H[0] - 0.08 * r, H[1] - 0.04 * r); ctx.quadraticCurveTo(H[0] + 0.22 * r, H[1] + 0.02 * r, K[0] + 0.02 * r, K[1] - 0.02 * r); }
+        ctx.lineWidth = 0.6; ctx.strokeStyle = `rgba(255,205,170,${0.3 * alpha})`; ctx.stroke();
+        // dewclaw on the back of the ankle
+        ctx.beginPath(); ctx.moveTo(A[0], A[1] - 0.04 * r); ctx.quadraticCurveTo(A[0] + 0.07 * r, A[1] - 0.05 * r, A[0] + 0.08 * r, A[1] + 0.01 * r);
+        ctx.lineWidth = 1.1; ctx.strokeStyle = `rgba(255,235,210,${0.6 * alpha})`; ctx.stroke();
         // three talons curling forward and down
         ctx.beginPath();
         for (let i = 0; i < 3; i++) {
@@ -3752,6 +3821,11 @@
           ctx.moveTo(...A); ctx.quadraticCurveTo(A[0] + Math.cos(a - 0.4) * L * 0.7, A[1] + Math.sin(a - 0.4) * L * 0.7, ...tip);
         }
         ctx.lineWidth = 1.5; ctx.strokeStyle = `rgba(255,240,220,${0.8 * alpha})`; ctx.stroke();
+        for (let i = 0; i < 3; i++) { // knuckles and gleaming claw tips
+          const a = Math.PI * (0.62 + i * 0.12), L = 0.17 * r;
+          dot(ctx, A[0] + Math.cos(a - 0.3) * L * 0.45, A[1] + Math.sin(a - 0.3) * L * 0.45, 1.2, `rgba(255,220,180,${0.6 * alpha})`);
+          dot(ctx, A[0] + Math.cos(a) * L, A[1] + Math.sin(a) * L, 1, `rgba(255,255,240,${0.9 * alpha})`);
+        }
       }
 
       draw(ctx, t) {
@@ -3812,7 +3886,42 @@
         for (let i = 6; i < 76; i += 3) { const p = pts[i], w = this.width(i / N); ctx.moveTo((p.x + nrm[i].x * w * 0.42) * r, (p.y + nrm[i].y * w * 0.42) * r); ctx.lineTo((p.x + nrm[i].x * w * 0.97) * r, (p.y + nrm[i].y * w * 0.97) * r); }
         ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,215,160,0.38)'; ctx.stroke();
 
+        // ribs and shoulder muscle showing under the hide
+        ctx.beginPath();
+        for (let i = 22; i <= 50; i += 4) {
+          const a = pts[i], n = nrm[i], w = this.width(i / N), sk = (pts[i + 2].x - pts[i - 2].x) * 0.6;
+          ctx.moveTo((a.x - n.x * w * 0.7) * r, (a.y - n.y * w * 0.7) * r);
+          ctx.quadraticCurveTo((a.x + sk) * r, a.y * r, (a.x + n.x * w * 0.4 + sk * 0.4) * r, (a.y + n.y * w * 0.4) * r);
+        }
+        { const a = pts[20], n = nrm[20], w = this.width(20 / N); // shoulder blade
+          ctx.moveTo((a.x - n.x * w * 0.8) * r, (a.y - n.y * w * 0.8) * r);
+          ctx.bezierCurveTo((pts[26].x - n.x * w * 0.2) * r, (pts[26].y - n.y * w * 0.2) * r, (pts[26].x + n.x * w * 0.6) * r, (pts[26].y + n.y * w * 0.6) * r, ...P(bot[22])); }
+        ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(255,200,160,0.2)'; ctx.stroke();
+
+        // fire gland: a furnace in the chest feeding a glowing channel up the throat
+        const ch = this.charge(t), gp = pts[27], gw = this.width(27 / N);
+        const G = [(gp.x + nrm[27].x * gw * 0.35) * r, (gp.y + nrm[27].y * gw * 0.35) * r];
+        halo(ctx, ...G, (0.22 + 0.12 * ch) * r, `rgba(255,150,50,${0.18 + 0.45 * ch})`);
+        halo(ctx, ...G, 0.08 * r, `rgba(255,235,170,${0.3 + 0.6 * ch})`);
+        ctx.beginPath();
+        for (let i = 27; i >= 2; i--) { const w = this.width(i / N) * 0.38; const x = (pts[i].x + nrm[i].x * w) * r, y = (pts[i].y + nrm[i].y * w) * r; i === 27 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+        ctx.lineWidth = 2 + 2 * ch; ctx.strokeStyle = `rgba(255,140,50,${0.12 + 0.3 * ch})`; ctx.stroke();
+        ctx.lineWidth = 0.8; ctx.strokeStyle = `rgba(255,230,160,${0.2 + 0.5 * ch})`; ctx.stroke();
+        for (let j = 0; j < 4; j++) { // pulses running up toward the jaw
+          const k = frac(t * (0.4 + ch) + j / 4), i = Math.round(27 - k * 25), w = this.width(i / N) * 0.38;
+          dot(ctx, (pts[i].x + nrm[i].x * w) * r, (pts[i].y + nrm[i].y * w) * r, 1.4 + ch, `rgba(255,240,190,${(0.3 + 0.7 * ch) * Math.sin(Math.PI * k)})`);
+        }
+
+        // a row of glowing spots along the flank, a wave of light running head to tail
+        for (let i = 8; i < N - 8; i += 3) {
+          const k = i / N, w = this.width(k) * 0.08, a = 0.2 + 0.7 * Math.max(0, Math.sin(k * 22 - t * 3.5)) ** 3;
+          const x = (pts[i].x + nrm[i].x * w) * r, y = (pts[i].y + nrm[i].y * w) * r;
+          dot(ctx, x, y, 1 + this.width(k) * r * 0.035, `rgba(255,205,130,${a})`);
+          if (a > 0.6) halo(ctx, x, y, 0.05 * r, `rgba(255,170,90,${(a - 0.6) * 0.8})`);
+        }
+
         // spines down the back, shrinking toward the tail
+        const tips = [];
         for (let i = 7; i < N - 6; i += 3) {
           const k = i / N, size = (0.16 * (1 - k * 0.75) + 0.03) * r, p = top[i], d = normalAt(pts, i);
           const tan = { x: pts[i + 1].x - pts[i - 1].x, y: pts[i + 1].y - pts[i - 1].y }, tl = Math.hypot(tan.x, tan.y) || 1;
@@ -3821,7 +3930,33 @@
           ctx.fillStyle = 'rgba(255,190,110,0.28)'; ctx.fill();
           ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,215,150,0.7)'; ctx.stroke();
           dot(ctx, ...tip, 1.2, `rgba(255,240,200,${0.4 + 0.5 * Math.max(0, Math.sin(t * 2 + i))})`);
+          // ridges on each spine
+          ctx.beginPath(); ctx.moveTo(...P(p)); ctx.lineTo(lerp(P(p)[0], tip[0], 0.75), lerp(P(p)[1], tip[1], 0.75));
+          ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,235,190,0.45)'; ctx.stroke();
+          tips.push({ i, tip });
         }
+        // a webbed sail joins the spines along the neck and shoulders
+        const sail = tips.filter((q) => q.i <= 34);
+        if (sail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(...P(top[sail[0].i]));
+          sail.forEach((q, j) => { if (j) { const pr = sail[j - 1].tip; ctx.quadraticCurveTo((pr[0] + q.tip[0]) / 2, (pr[1] + q.tip[1]) / 2 + 0.02 * r, ...q.tip); } else ctx.lineTo(...q.tip); });
+          for (let i = sail[sail.length - 1].i; i >= sail[0].i; i--) ctx.lineTo(...P(top[i]));
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(255,120,80,0.12)'; ctx.fill();
+          ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,200,160,0.3)'; ctx.stroke();
+        }
+
+        // barbs along the last part of the tail
+        ctx.beginPath();
+        for (let i = N - 22; i < N - 3; i += 3) {
+          for (const sg of [-1, 1]) {
+            const e = sg < 0 ? top[i] : bot[i], n = nrm[i], L = 0.06 * (1 - (i - (N - 22)) / 25);
+            const tx = pts[i + 1].x - pts[i - 1].x, ty = pts[i + 1].y - pts[i - 1].y, tl = Math.hypot(tx, ty) || 1;
+            ctx.moveTo(...P(e)); ctx.lineTo((e.x + n.x * L * sg + (tx / tl) * L) * r, (e.y + n.y * L * sg + (ty / tl) * L) * r);
+          }
+        }
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,215,160,0.55)'; ctx.stroke();
 
         // spade at the tip of the tail
         const tt = pts[N], tb = pts[N - 3], ta = Math.atan2(tt.y - tb.y, tt.x - tb.x), T = P(tt);
@@ -3833,6 +3968,10 @@
         ctx.closePath();
         ctx.fillStyle = 'rgba(255,140,100,0.3)'; ctx.fill();
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,210,170,0.7)'; ctx.stroke();
+        ctx.beginPath();
+        for (const da of [-1.1, -0.5, 0, 0.5, 1.1]) { ctx.moveTo(...T); ctx.lineTo(T[0] + Math.cos(ta + da) * 0.15 * r * (1 - Math.abs(da) * 0.35), T[1] + Math.sin(ta + da) * 0.15 * r * (1 - Math.abs(da) * 0.35)); }
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,225,190,0.45)'; ctx.stroke();
+        halo(ctx, T[0] + Math.cos(ta) * 0.08 * r, T[1] + Math.sin(ta) * 0.08 * r, 0.12 * r, 'rgba(255,150,90,0.25)');
 
         // near legs
         this.leg(ctx, t, hipF, 'fore', 1);
@@ -3859,6 +3998,18 @@
           ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,245,225,0.8)'; ctx.stroke();
           for (let i = 2; i < 11; i += 2) dot(ctx, ...pts2[i], 0.9, 'rgba(255,240,215,0.6)');
         }
+        // frill behind the jaw: a fan of spines webbed with membrane, flaring as the fire builds
+        const fl = 0.85 + 0.25 * this.charge(t);
+        const fan = [[-0.36, -0.02], [-0.38, 0.1], [-0.32, 0.22], [-0.2, 0.3]].map(([x, y]) => at(-0.08 + x * fl, 0.06 + y * fl));
+        const fb = at(-0.06, 0.06);
+        ctx.beginPath(); ctx.moveTo(...fb);
+        fan.forEach((q, i) => { if (!i) ctx.lineTo(...q); else { const pq = fan[i - 1]; ctx.quadraticCurveTo(lerp(pq[0], q[0], 0.5) + (fb[0] - lerp(pq[0], q[0], 0.5)) * 0.25, lerp(pq[1], q[1], 0.5) + (fb[1] - lerp(pq[1], q[1], 0.5)) * 0.25, ...q); } });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255,110,80,0.16)'; ctx.fill();
+        ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(255,190,150,0.35)'; ctx.stroke();
+        ctx.beginPath(); for (const q of fan) { ctx.moveTo(...fb); ctx.lineTo(...q); }
+        ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,225,180,0.6)'; ctx.stroke();
+        for (const q of fan) dot(ctx, ...q, 1.1, 'rgba(255,240,210,0.8)');
         // skull and jaws
         ctx.beginPath();
         ctx.moveTo(...at(-0.16, -0.12));
@@ -3880,8 +4031,21 @@
         for (let i = 0; i < 3; i++) { const b = at(-0.06 + i * 0.07, 0.13 - i * 0.01); ctx.moveTo(...b); ctx.lineTo(...at(-0.16 + i * 0.05, 0.22 - i * 0.02)); }
         ctx.moveTo(...at(0.1, 0.09)); ctx.quadraticCurveTo(...at(0.25, 0.12 + jaw * 0.6), ...at(0.4, 0.1 + jaw));
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,215,175,0.6)'; ctx.stroke();
-        // fine scales on the snout
-        for (let i = 0; i < 18; i++) dot(ctx, ...at(0.12 + 0.34 * hash(i, 44), -0.12 + 0.12 * hash(i + 9, 44)), 0.6, 'rgba(255,215,185,0.4)');
+        // rows of small scales over the skull and snout, and a pale lip line
+        ctx.beginPath();
+        for (let row = 0; row < 4; row++) for (let i = 0; i < 9 - row; i++) {
+          const x = -0.08 + i * 0.06 + row * 0.04 + (row % 2) * 0.03, y = -0.13 + row * 0.04, c = at(x, y), rad = 0.016 * r * 1.3;
+          const ang = Math.atan2(H.d.y, H.d.x);
+          ctx.moveTo(c[0] + Math.cos(ang + Math.PI - 1.1) * rad, c[1] + Math.sin(ang + Math.PI - 1.1) * rad);
+          ctx.arc(...c, rad, ang + Math.PI - 1.1, ang + Math.PI + 1.1);
+        }
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,210,180,0.3)'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(...at(0.06, 0.025)); ctx.quadraticCurveTo(...at(0.3, 0.015), ...at(0.5, 0.0));
+        ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(255,230,200,0.4)'; ctx.stroke();
+        // chin spikes
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) { const b = at(0.18 + i * 0.07, 0.12 + jaw * 0.9); ctx.moveTo(...b); ctx.lineTo(...at(0.15 + i * 0.07, 0.19 + jaw * 0.9 - i * 0.01)); }
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,225,185,0.55)'; ctx.stroke();
         // teeth, showing when the jaw opens
         ctx.beginPath();
         for (let i = 0; i < 6; i++) {
@@ -3893,7 +4057,9 @@
         if (br > 0.05) halo(ctx, ...at(0.38, 0.06 + jaw / 2), 0.25 * r * br, `rgba(255,170,60,${0.5 * br})`); // glow inside the mouth
         // eye: gold, with a slit pupil
         const E = at(0.15, -0.08);
-        halo(ctx, ...E, 0.12 * r, 'rgba(255,200,80,0.45)');
+        halo(ctx, ...E, 0.12 * r, `rgba(255,200,80,${0.35 + 0.3 * this.charge(t)})`);
+        ctx.beginPath(); ctx.ellipse(...E, 0.068 * r, 0.045 * r, Math.atan2(H.d.y, H.d.x), 0, TAU);
+        ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(255,220,170,0.5)'; ctx.stroke();
         ctx.beginPath(); ctx.ellipse(...E, 0.05 * r, 0.03 * r, Math.atan2(H.d.y, H.d.x), 0, TAU);
         ctx.fillStyle = 'rgba(255,210,90,0.75)'; ctx.fill();
         ctx.beginPath(); ctx.ellipse(...E, 0.008 * r + 0.6, 0.027 * r, Math.atan2(H.d.y, H.d.x), 0, TAU);
@@ -4056,6 +4222,24 @@
         }
         ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,210,130,0.42)'; ctx.stroke();
         ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,240,200,0.4)'; ctx.stroke();
+        // longer wavy locks between them, catching the light at the tips
+        ctx.beginPath();
+        const lockTips = [];
+        for (let i = 4; i < N * 0.62; i += 4) {
+          const k = i / N, base = top[i], n = nrm[i];
+          const tx = pts[i + 1].x - pts[i - 1].x, ty = pts[i + 1].y - pts[i - 1].y, tl = Math.hypot(tx, ty) || 1;
+          const len = 0.34 * (1 - k * 0.8) + 0.08;
+          ctx.moveTo(...P(base));
+          let q = null;
+          for (let j = 1; j <= 8; j++) {
+            const f = j / 8, wv = Math.sin(f * 5 - t * 3 + i * 0.4) * 0.03 * f;
+            q = { x: base.x - n.x * (len * 0.6 * f + wv) + (tx / tl) * len * f, y: base.y - n.y * (len * 0.6 * f + wv) + (ty / tl) * len * f };
+            ctx.lineTo(...P(q));
+          }
+          lockTips.push(q);
+        }
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(120,255,200,0.35)'; ctx.stroke();
+        for (const q of lockTips) dot(ctx, ...P(q), 1, 'rgba(220,255,240,0.7)');
 
         // body
         ctx.beginPath();
@@ -4085,6 +4269,17 @@
           }
         }
         ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(180,255,225,0.2)'; ctx.stroke();
+        // a gleam of light rolls down the body, lighting each scale it passes
+        const gl = frac(t * 0.18 + this.ph);
+        for (let i = 4; i < N - 3; i += 2) {
+          const k = i / N, hit = Math.max(0, 1 - Math.abs(k - gl) / 0.07);
+          const p = pts[i], q = pts[i + 1], ang = Math.atan2(q.y - p.y, q.x - p.x), w = this.width(k);
+          for (let j = -2; j <= 1; j++) {
+            const o = (j / 2.4) * w + ((i / 2) % 2 ? w / 4.8 : 0), cx = (p.x + nrm[i].x * o) * r, cy = (p.y + nrm[i].y * o) * r, rad = Math.max(1.4, w * r * 0.34);
+            dot(ctx, cx - Math.cos(ang) * rad * 0.45, cy - Math.sin(ang) * rad * 0.45, 0.7, `rgba(200,255,235,${0.16 + 0.6 * hit})`);
+            if (hit > 0.05) { ctx.beginPath(); ctx.arc(cx, cy, rad, ang - 1.3, ang + 1.3); ctx.lineWidth = 1; ctx.strokeStyle = `rgba(230,255,245,${0.6 * hit})`; ctx.stroke(); }
+          }
+        }
         ctx.restore();
 
         // golden belly band with segment lines
@@ -4097,13 +4292,28 @@
         for (let i = 5; i < N - 5; i += 3) { const w = this.width(i / N); ctx.moveTo((pts[i].x + nrm[i].x * w * 0.45) * r, (pts[i].y + nrm[i].y * w * 0.45) * r); ctx.lineTo((pts[i].x + nrm[i].x * w * 0.96) * r, (pts[i].y + nrm[i].y * w * 0.96) * r); }
         ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,225,160,0.4)'; ctx.stroke();
 
-        // small dorsal ridge spikes
+        // dorsal ridge: spikes webbed into a low rippling fin
+        const fin = [];
         ctx.beginPath();
         for (let i = 6; i < N - 6; i += 4) {
-          const b = top[i], n = nrm[i], s = 0.05 * (1 - i / N * 0.6);
-          ctx.moveTo(...P(top[i - 1])); ctx.lineTo((b.x - n.x * s) * r, (b.y - n.y * s) * r); ctx.lineTo(...P(top[i + 1]));
+          const b = top[i], n = nrm[i], s = 0.065 * (1 - i / N * 0.6) * (1 + 0.15 * Math.sin(t * 3 - i * 0.3));
+          const tip = { x: b.x - n.x * s, y: b.y - n.y * s };
+          ctx.moveTo(...P(top[i - 1])); ctx.lineTo(...P(tip)); ctx.lineTo(...P(top[i + 1]));
+          fin.push(tip);
         }
         ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(200,255,235,0.55)'; ctx.stroke();
+        ctx.beginPath();
+        fin.forEach((q, j) => (j ? ctx.lineTo(...P(q)) : ctx.moveTo(...P(q))));
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(200,255,235,0.3)'; ctx.stroke();
+        for (const q of fin) dot(ctx, ...P(q), 0.9, 'rgba(230,255,245,0.7)');
+
+        // lateral line: a row of pale lights along the flank, pulsing in a slow wave
+        for (let i = 6; i < N - 6; i += 3) {
+          const k = i / N, w = this.width(k) * 0.15, a = 0.2 + 0.75 * Math.max(0, Math.sin(k * 18 + t * 2.4)) ** 4;
+          const x = (pts[i].x + nrm[i].x * w) * r, y = (pts[i].y + nrm[i].y * w) * r;
+          dot(ctx, x, y, 1.1, `rgba(255,240,180,${a})`);
+          if (a > 0.6) halo(ctx, x, y, 0.045 * r, `rgba(255,230,150,${(a - 0.6) * 0.9})`);
+        }
 
         // tail ending in a flame-shaped tuft
         const tt = pts[N], tb = pts[N - 4], ta = Math.atan2(tt.y - tb.y, tt.x - tb.x), T = P(tt);
@@ -4113,6 +4323,26 @@
           ctx.moveTo(...T); ctx.quadraticCurveTo(T[0] + Math.cos(a) * L * 0.6, T[1] + Math.sin(a) * L * 0.6 - 0.05 * r, T[0] + Math.cos(a) * L, T[1] + Math.sin(a) * L);
         }
         ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(255,210,130,0.5)'; ctx.stroke();
+        ctx.beginPath();
+        for (let j = -5; j <= 5; j++) {
+          const a = ta + j * 0.16 + Math.sin(t * 3 + j * 1.3) * 0.1, L = (0.24 - Math.abs(j) * 0.02) * r;
+          ctx.moveTo(...T); ctx.quadraticCurveTo(T[0] + Math.cos(a + 0.2) * L * 0.5, T[1] + Math.sin(a + 0.2) * L * 0.5, T[0] + Math.cos(a) * L, T[1] + Math.sin(a) * L);
+        }
+        ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(140,255,210,0.5)'; ctx.stroke();
+        halo(ctx, T[0] + Math.cos(ta) * 0.1 * r, T[1] + Math.sin(ta) * 0.1 * r, 0.16 * r, 'rgba(255,210,120,0.2)');
+
+        // wisps of cloud wrapped around the body, so it seems to swim in and out of them
+        for (const [i, sc] of [[50, 1], [92, 0.8]]) {
+          const c = pts[i], x = c.x * r, y = (c.y + 0.08) * r, s2 = 0.18 * r * sc;
+          ctx.beginPath();
+          for (let j = 0; j < 2; j++) {
+            const cx = x + (j - 0.5) * s2 * 1.3, R = s2 * (0.7 - j * 0.15);
+            for (let a = 0; a <= TAU * 1.3; a += 0.18) { const rr = R * (1 - a / (TAU * 1.5)); const px = cx + Math.cos(a + Math.PI + t * 0.3) * rr, py = y + Math.sin(a + Math.PI + t * 0.3) * rr * 0.7; a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+          }
+          ctx.moveTo(x - s2 * 2, y + s2 * 0.45); ctx.quadraticCurveTo(x, y + s2 * 0.7, x + s2 * 2.2, y + s2 * 0.4);
+          ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(200,240,255,0.32)'; ctx.stroke();
+          halo(ctx, x, y, s2 * 1.6, 'rgba(180,230,255,0.08)');
+        }
 
         this.drawHead(ctx, t, pts);
         this.drawPearl(ctx, t, pts);
@@ -4136,6 +4366,15 @@
           ctx.moveTo(...A); ctx.quadraticCurveTo(A[0] + Math.cos(a - 0.35) * L * 0.7, A[1] + Math.sin(a - 0.35) * L * 0.7, A[0] + Math.cos(a) * L, A[1] + Math.sin(a) * L);
         }
         ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(255,245,220,${0.8 * alpha})`; ctx.stroke();
+        for (let j = 0; j < 5; j++) { const a = Math.PI * (0.25 + j * 0.13), L = 0.11 * r; dot(ctx, A[0] + Math.cos(a) * L, A[1] + Math.sin(a) * L, 0.9, `rgba(255,255,240,${0.9 * alpha})`); }
+        // scale bands across the limb
+        ctx.beginPath();
+        for (const [a, b, n0, w0] of [[H, K, 4, 0.085], [K, A, 4, 0.06]]) {
+          const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+          for (let j = 1; j < n0; j++) { const c = [lerp(a[0], b[0], j / n0), lerp(a[1], b[1], j / n0)], ww = r * w0 * 0.7; ctx.moveTo(c[0] - nx * ww, c[1] - ny * ww); ctx.quadraticCurveTo(c[0] + dx / l * 2.5, c[1] + dy / l * 2.5, c[0] + nx * ww, c[1] + ny * ww); }
+        }
+        ctx.lineWidth = 0.55; ctx.strokeStyle = `rgba(200,255,230,${0.35 * alpha})`; ctx.stroke();
+        dot(ctx, ...K, 1.4, `rgba(220,255,240,${0.6 * alpha})`);
       }
 
       drawHead(ctx, t, pts) {
@@ -4156,8 +4395,8 @@
           ctx.moveTo(...b0); ctx.quadraticCurveTo(...b1, ...b2);
           ctx.moveTo(...at(-0.13 * sc + ox, -0.27 * sc)); ctx.lineTo(...at(-0.08 * sc + ox, -0.42 * sc));
           ctx.moveTo(...at(-0.3 * sc + ox, -0.39 * sc)); ctx.lineTo(...at(-0.3 * sc + ox, -0.55 * sc));
-          ctx.shadowColor = 'rgba(255,220,150,0.8)'; ctx.shadowBlur = r * 0.06;
-          ctx.lineWidth = r * 0.03 + 1.5; ctx.strokeStyle = `rgba(255,215,150,${0.6 * al})`; ctx.stroke(); ctx.shadowBlur = 0;
+          ctx.shadowColor = 'rgba(255,220,150,0.6)'; ctx.shadowBlur = r * 0.04;
+          ctx.lineWidth = r * 0.016 + 1.2; ctx.strokeStyle = `rgba(255,215,150,${0.45 * al})`; ctx.stroke(); ctx.shadowBlur = 0;
           ctx.lineWidth = 1; ctx.strokeStyle = `rgba(255,248,230,${0.9 * al})`; ctx.stroke();
           for (const q of [b2, at(-0.08 * sc + ox, -0.42 * sc), at(-0.3 * sc + ox, -0.55 * sc)]) dot(ctx, ...q, 1.3, `rgba(255,250,235,${0.9 * al})`);
         }
@@ -4197,10 +4436,30 @@
             i ? ctx.lineTo(...at(x, y)) : ctx.moveTo(...at(x, y));
           }
           ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,230,170,0.55)'; ctx.stroke();
+          const k = 1, tip = at(0.42 - k * 1.1, -0.02 + side * 0.04 + Math.sin(k * 7 - t * 2.4 + side) * 0.08 * k + k * 0.15 * side);
+          halo(ctx, ...tip, 0.04 * r, 'rgba(255,230,160,0.5)'); dot(ctx, ...tip, 1.1, 'rgba(255,250,230,0.9)');
         }
+        // cheek fin: a small webbed fan behind the jaw
+        const cb = at(-0.02, 0.06), cf = [[-0.2, 0.0], [-0.22, 0.09], [-0.17, 0.17]].map(([x, y]) => at(x, y + Math.sin(t * 2.6 + x * 9) * 0.01));
+        ctx.beginPath(); ctx.moveTo(...cb); cf.forEach((q) => ctx.lineTo(...q)); ctx.closePath();
+        ctx.fillStyle = 'rgba(120,255,210,0.14)'; ctx.fill();
+        ctx.beginPath(); for (const q of cf) { ctx.moveTo(...cb); ctx.lineTo(...q); }
+        ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(200,255,235,0.55)'; ctx.stroke();
+        // nose bulb with a curled nostril, and scale rows over the snout
+        const nb = at(0.42, -0.07);
+        ctx.beginPath(); ctx.arc(...nb, 0.035 * r, Math.PI * 0.9, Math.PI * 2.3); ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(200,255,235,0.55)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(...nb, 0.013 * r, 0, Math.PI * 1.5); ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,240,200,0.6)'; ctx.stroke();
+        ctx.beginPath();
+        for (let row = 0; row < 3; row++) for (let i = 0; i < 6 - row; i++) {
+          const c = at(0.0 + i * 0.06 + row * 0.04, -0.12 + row * 0.035), rad = 0.02 * r, ang = Math.atan2(H.d.y, H.d.x) + Math.PI;
+          ctx.moveTo(c[0] + Math.cos(ang - 1.1) * rad, c[1] + Math.sin(ang - 1.1) * rad); ctx.arc(...c, rad, ang - 1.1, ang + 1.1);
+        }
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(190,255,230,0.3)'; ctx.stroke();
         // eye
         const E = at(0.16, -0.07);
         halo(ctx, ...E, 0.1 * r, 'rgba(255,230,120,0.45)');
+        ctx.beginPath(); ctx.arc(...E, 0.05 * r, Math.PI * 1.05, Math.PI * 1.95); // heavy brow over the eye
+        ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,225,160,0.6)'; ctx.stroke();
         ctx.beginPath(); ctx.arc(...E, 0.035 * r, 0, TAU);
         ctx.fillStyle = 'rgba(255,225,110,0.8)'; ctx.fill();
         ctx.beginPath(); ctx.arc(...E, 0.015 * r + 0.5, 0, TAU);
@@ -4222,9 +4481,20 @@
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,220,150,0.45)'; ctx.stroke();
         ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, TAU);
         ctx.fillStyle = 'rgba(255,250,235,0.75)'; ctx.fill();
-        // a swirl turning inside it
+        // a swirl turning inside it, and a crescent of shade so it reads as a sphere
         ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.6, t * 2, t * 2 + Math.PI * 1.2);
         ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,210,140,0.8)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.35, t * 2 + Math.PI, t * 2 + Math.PI * 2);
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,200,120,0.7)'; ctx.stroke();
+        dot(ctx, c.x - R * 0.35, c.y - R * 0.4, 1.6, 'rgba(255,255,255,1)');
+        // a tilted ring of sparks orbiting it
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, R * 2.1, R * 0.6, -0.4, 0, TAU);
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,230,170,0.25)'; ctx.stroke();
+        for (let j = 0; j < 6; j++) {
+          const a = t * 1.6 + (j / 6) * TAU, ex = Math.cos(a) * R * 2.1, ey = Math.sin(a) * R * 0.6;
+          const x = c.x + ex * Math.cos(-0.4) - ey * Math.sin(-0.4), y = c.y + ex * Math.sin(-0.4) + ey * Math.cos(-0.4);
+          dot(ctx, x, y, 1.2, `rgba(255,240,190,${0.4 + 0.5 * (Math.sin(a) > 0 ? 1 : 0.3)})`);
+        }
       }
 
       anchors(t) {

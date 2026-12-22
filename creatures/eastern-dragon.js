@@ -88,6 +88,24 @@
         }
         ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,210,130,0.42)'; ctx.stroke();
         ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,240,200,0.4)'; ctx.stroke();
+        // longer wavy locks between them, catching the light at the tips
+        ctx.beginPath();
+        const lockTips = [];
+        for (let i = 4; i < N * 0.62; i += 4) {
+          const k = i / N, base = top[i], n = nrm[i];
+          const tx = pts[i + 1].x - pts[i - 1].x, ty = pts[i + 1].y - pts[i - 1].y, tl = Math.hypot(tx, ty) || 1;
+          const len = 0.34 * (1 - k * 0.8) + 0.08;
+          ctx.moveTo(...P(base));
+          let q = null;
+          for (let j = 1; j <= 8; j++) {
+            const f = j / 8, wv = Math.sin(f * 5 - t * 3 + i * 0.4) * 0.03 * f;
+            q = { x: base.x - n.x * (len * 0.6 * f + wv) + (tx / tl) * len * f, y: base.y - n.y * (len * 0.6 * f + wv) + (ty / tl) * len * f };
+            ctx.lineTo(...P(q));
+          }
+          lockTips.push(q);
+        }
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(120,255,200,0.35)'; ctx.stroke();
+        for (const q of lockTips) dot(ctx, ...P(q), 1, 'rgba(220,255,240,0.7)');
 
         // body
         ctx.beginPath();
@@ -117,6 +135,17 @@
           }
         }
         ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(180,255,225,0.2)'; ctx.stroke();
+        // a gleam of light rolls down the body, lighting each scale it passes
+        const gl = frac(t * 0.18 + this.ph);
+        for (let i = 4; i < N - 3; i += 2) {
+          const k = i / N, hit = Math.max(0, 1 - Math.abs(k - gl) / 0.07);
+          const p = pts[i], q = pts[i + 1], ang = Math.atan2(q.y - p.y, q.x - p.x), w = this.width(k);
+          for (let j = -2; j <= 1; j++) {
+            const o = (j / 2.4) * w + ((i / 2) % 2 ? w / 4.8 : 0), cx = (p.x + nrm[i].x * o) * r, cy = (p.y + nrm[i].y * o) * r, rad = Math.max(1.4, w * r * 0.34);
+            dot(ctx, cx - Math.cos(ang) * rad * 0.45, cy - Math.sin(ang) * rad * 0.45, 0.7, `rgba(200,255,235,${0.16 + 0.6 * hit})`);
+            if (hit > 0.05) { ctx.beginPath(); ctx.arc(cx, cy, rad, ang - 1.3, ang + 1.3); ctx.lineWidth = 1; ctx.strokeStyle = `rgba(230,255,245,${0.6 * hit})`; ctx.stroke(); }
+          }
+        }
         ctx.restore();
 
         // golden belly band with segment lines
@@ -129,13 +158,28 @@
         for (let i = 5; i < N - 5; i += 3) { const w = this.width(i / N); ctx.moveTo((pts[i].x + nrm[i].x * w * 0.45) * r, (pts[i].y + nrm[i].y * w * 0.45) * r); ctx.lineTo((pts[i].x + nrm[i].x * w * 0.96) * r, (pts[i].y + nrm[i].y * w * 0.96) * r); }
         ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,225,160,0.4)'; ctx.stroke();
 
-        // small dorsal ridge spikes
+        // dorsal ridge: spikes webbed into a low rippling fin
+        const fin = [];
         ctx.beginPath();
         for (let i = 6; i < N - 6; i += 4) {
-          const b = top[i], n = nrm[i], s = 0.05 * (1 - i / N * 0.6);
-          ctx.moveTo(...P(top[i - 1])); ctx.lineTo((b.x - n.x * s) * r, (b.y - n.y * s) * r); ctx.lineTo(...P(top[i + 1]));
+          const b = top[i], n = nrm[i], s = 0.065 * (1 - i / N * 0.6) * (1 + 0.15 * Math.sin(t * 3 - i * 0.3));
+          const tip = { x: b.x - n.x * s, y: b.y - n.y * s };
+          ctx.moveTo(...P(top[i - 1])); ctx.lineTo(...P(tip)); ctx.lineTo(...P(top[i + 1]));
+          fin.push(tip);
         }
         ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(200,255,235,0.55)'; ctx.stroke();
+        ctx.beginPath();
+        fin.forEach((q, j) => (j ? ctx.lineTo(...P(q)) : ctx.moveTo(...P(q))));
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(200,255,235,0.3)'; ctx.stroke();
+        for (const q of fin) dot(ctx, ...P(q), 0.9, 'rgba(230,255,245,0.7)');
+
+        // lateral line: a row of pale lights along the flank, pulsing in a slow wave
+        for (let i = 6; i < N - 6; i += 3) {
+          const k = i / N, w = this.width(k) * 0.15, a = 0.2 + 0.75 * Math.max(0, Math.sin(k * 18 + t * 2.4)) ** 4;
+          const x = (pts[i].x + nrm[i].x * w) * r, y = (pts[i].y + nrm[i].y * w) * r;
+          dot(ctx, x, y, 1.1, `rgba(255,240,180,${a})`);
+          if (a > 0.6) halo(ctx, x, y, 0.045 * r, `rgba(255,230,150,${(a - 0.6) * 0.9})`);
+        }
 
         // tail ending in a flame-shaped tuft
         const tt = pts[N], tb = pts[N - 4], ta = Math.atan2(tt.y - tb.y, tt.x - tb.x), T = P(tt);
@@ -145,6 +189,26 @@
           ctx.moveTo(...T); ctx.quadraticCurveTo(T[0] + Math.cos(a) * L * 0.6, T[1] + Math.sin(a) * L * 0.6 - 0.05 * r, T[0] + Math.cos(a) * L, T[1] + Math.sin(a) * L);
         }
         ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(255,210,130,0.5)'; ctx.stroke();
+        ctx.beginPath();
+        for (let j = -5; j <= 5; j++) {
+          const a = ta + j * 0.16 + Math.sin(t * 3 + j * 1.3) * 0.1, L = (0.24 - Math.abs(j) * 0.02) * r;
+          ctx.moveTo(...T); ctx.quadraticCurveTo(T[0] + Math.cos(a + 0.2) * L * 0.5, T[1] + Math.sin(a + 0.2) * L * 0.5, T[0] + Math.cos(a) * L, T[1] + Math.sin(a) * L);
+        }
+        ctx.lineWidth = 0.6; ctx.strokeStyle = 'rgba(140,255,210,0.5)'; ctx.stroke();
+        halo(ctx, T[0] + Math.cos(ta) * 0.1 * r, T[1] + Math.sin(ta) * 0.1 * r, 0.16 * r, 'rgba(255,210,120,0.2)');
+
+        // wisps of cloud wrapped around the body, so it seems to swim in and out of them
+        for (const [i, sc] of [[50, 1], [92, 0.8]]) {
+          const c = pts[i], x = c.x * r, y = (c.y + 0.08) * r, s2 = 0.18 * r * sc;
+          ctx.beginPath();
+          for (let j = 0; j < 2; j++) {
+            const cx = x + (j - 0.5) * s2 * 1.3, R = s2 * (0.7 - j * 0.15);
+            for (let a = 0; a <= TAU * 1.3; a += 0.18) { const rr = R * (1 - a / (TAU * 1.5)); const px = cx + Math.cos(a + Math.PI + t * 0.3) * rr, py = y + Math.sin(a + Math.PI + t * 0.3) * rr * 0.7; a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+          }
+          ctx.moveTo(x - s2 * 2, y + s2 * 0.45); ctx.quadraticCurveTo(x, y + s2 * 0.7, x + s2 * 2.2, y + s2 * 0.4);
+          ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(200,240,255,0.32)'; ctx.stroke();
+          halo(ctx, x, y, s2 * 1.6, 'rgba(180,230,255,0.08)');
+        }
 
         this.drawHead(ctx, t, pts);
         this.drawPearl(ctx, t, pts);
@@ -168,6 +232,15 @@
           ctx.moveTo(...A); ctx.quadraticCurveTo(A[0] + Math.cos(a - 0.35) * L * 0.7, A[1] + Math.sin(a - 0.35) * L * 0.7, A[0] + Math.cos(a) * L, A[1] + Math.sin(a) * L);
         }
         ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(255,245,220,${0.8 * alpha})`; ctx.stroke();
+        for (let j = 0; j < 5; j++) { const a = Math.PI * (0.25 + j * 0.13), L = 0.11 * r; dot(ctx, A[0] + Math.cos(a) * L, A[1] + Math.sin(a) * L, 0.9, `rgba(255,255,240,${0.9 * alpha})`); }
+        // scale bands across the limb
+        ctx.beginPath();
+        for (const [a, b, n0, w0] of [[H, K, 4, 0.085], [K, A, 4, 0.06]]) {
+          const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+          for (let j = 1; j < n0; j++) { const c = [lerp(a[0], b[0], j / n0), lerp(a[1], b[1], j / n0)], ww = r * w0 * 0.7; ctx.moveTo(c[0] - nx * ww, c[1] - ny * ww); ctx.quadraticCurveTo(c[0] + dx / l * 2.5, c[1] + dy / l * 2.5, c[0] + nx * ww, c[1] + ny * ww); }
+        }
+        ctx.lineWidth = 0.55; ctx.strokeStyle = `rgba(200,255,230,${0.35 * alpha})`; ctx.stroke();
+        dot(ctx, ...K, 1.4, `rgba(220,255,240,${0.6 * alpha})`);
       }
 
       drawHead(ctx, t, pts) {
@@ -188,8 +261,8 @@
           ctx.moveTo(...b0); ctx.quadraticCurveTo(...b1, ...b2);
           ctx.moveTo(...at(-0.13 * sc + ox, -0.27 * sc)); ctx.lineTo(...at(-0.08 * sc + ox, -0.42 * sc));
           ctx.moveTo(...at(-0.3 * sc + ox, -0.39 * sc)); ctx.lineTo(...at(-0.3 * sc + ox, -0.55 * sc));
-          ctx.shadowColor = 'rgba(255,220,150,0.8)'; ctx.shadowBlur = r * 0.06;
-          ctx.lineWidth = r * 0.03 + 1.5; ctx.strokeStyle = `rgba(255,215,150,${0.6 * al})`; ctx.stroke(); ctx.shadowBlur = 0;
+          ctx.shadowColor = 'rgba(255,220,150,0.6)'; ctx.shadowBlur = r * 0.04;
+          ctx.lineWidth = r * 0.016 + 1.2; ctx.strokeStyle = `rgba(255,215,150,${0.45 * al})`; ctx.stroke(); ctx.shadowBlur = 0;
           ctx.lineWidth = 1; ctx.strokeStyle = `rgba(255,248,230,${0.9 * al})`; ctx.stroke();
           for (const q of [b2, at(-0.08 * sc + ox, -0.42 * sc), at(-0.3 * sc + ox, -0.55 * sc)]) dot(ctx, ...q, 1.3, `rgba(255,250,235,${0.9 * al})`);
         }
@@ -229,10 +302,30 @@
             i ? ctx.lineTo(...at(x, y)) : ctx.moveTo(...at(x, y));
           }
           ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,230,170,0.55)'; ctx.stroke();
+          const k = 1, tip = at(0.42 - k * 1.1, -0.02 + side * 0.04 + Math.sin(k * 7 - t * 2.4 + side) * 0.08 * k + k * 0.15 * side);
+          halo(ctx, ...tip, 0.04 * r, 'rgba(255,230,160,0.5)'); dot(ctx, ...tip, 1.1, 'rgba(255,250,230,0.9)');
         }
+        // cheek fin: a small webbed fan behind the jaw
+        const cb = at(-0.02, 0.06), cf = [[-0.2, 0.0], [-0.22, 0.09], [-0.17, 0.17]].map(([x, y]) => at(x, y + Math.sin(t * 2.6 + x * 9) * 0.01));
+        ctx.beginPath(); ctx.moveTo(...cb); cf.forEach((q) => ctx.lineTo(...q)); ctx.closePath();
+        ctx.fillStyle = 'rgba(120,255,210,0.14)'; ctx.fill();
+        ctx.beginPath(); for (const q of cf) { ctx.moveTo(...cb); ctx.lineTo(...q); }
+        ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(200,255,235,0.55)'; ctx.stroke();
+        // nose bulb with a curled nostril, and scale rows over the snout
+        const nb = at(0.42, -0.07);
+        ctx.beginPath(); ctx.arc(...nb, 0.035 * r, Math.PI * 0.9, Math.PI * 2.3); ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(200,255,235,0.55)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(...nb, 0.013 * r, 0, Math.PI * 1.5); ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,240,200,0.6)'; ctx.stroke();
+        ctx.beginPath();
+        for (let row = 0; row < 3; row++) for (let i = 0; i < 6 - row; i++) {
+          const c = at(0.0 + i * 0.06 + row * 0.04, -0.12 + row * 0.035), rad = 0.02 * r, ang = Math.atan2(H.d.y, H.d.x) + Math.PI;
+          ctx.moveTo(c[0] + Math.cos(ang - 1.1) * rad, c[1] + Math.sin(ang - 1.1) * rad); ctx.arc(...c, rad, ang - 1.1, ang + 1.1);
+        }
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(190,255,230,0.3)'; ctx.stroke();
         // eye
         const E = at(0.16, -0.07);
         halo(ctx, ...E, 0.1 * r, 'rgba(255,230,120,0.45)');
+        ctx.beginPath(); ctx.arc(...E, 0.05 * r, Math.PI * 1.05, Math.PI * 1.95); // heavy brow over the eye
+        ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,225,160,0.6)'; ctx.stroke();
         ctx.beginPath(); ctx.arc(...E, 0.035 * r, 0, TAU);
         ctx.fillStyle = 'rgba(255,225,110,0.8)'; ctx.fill();
         ctx.beginPath(); ctx.arc(...E, 0.015 * r + 0.5, 0, TAU);
@@ -254,9 +347,20 @@
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,220,150,0.45)'; ctx.stroke();
         ctx.beginPath(); ctx.arc(c.x, c.y, R, 0, TAU);
         ctx.fillStyle = 'rgba(255,250,235,0.75)'; ctx.fill();
-        // a swirl turning inside it
+        // a swirl turning inside it, and a crescent of shade so it reads as a sphere
         ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.6, t * 2, t * 2 + Math.PI * 1.2);
         ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,210,140,0.8)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(c.x, c.y, R * 0.35, t * 2 + Math.PI, t * 2 + Math.PI * 2);
+        ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,200,120,0.7)'; ctx.stroke();
+        dot(ctx, c.x - R * 0.35, c.y - R * 0.4, 1.6, 'rgba(255,255,255,1)');
+        // a tilted ring of sparks orbiting it
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, R * 2.1, R * 0.6, -0.4, 0, TAU);
+        ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(255,230,170,0.25)'; ctx.stroke();
+        for (let j = 0; j < 6; j++) {
+          const a = t * 1.6 + (j / 6) * TAU, ex = Math.cos(a) * R * 2.1, ey = Math.sin(a) * R * 0.6;
+          const x = c.x + ex * Math.cos(-0.4) - ey * Math.sin(-0.4), y = c.y + ex * Math.sin(-0.4) + ey * Math.cos(-0.4);
+          dot(ctx, x, y, 1.2, `rgba(255,240,190,${0.4 + 0.5 * (Math.sin(a) > 0 ? 1 : 0.3)})`);
+        }
       }
 
       anchors(t) {
