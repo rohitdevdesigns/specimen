@@ -437,7 +437,11 @@
     document.addEventListener('visibilitychange', () => setRunning(visible && !document.hidden));
   }
 
-  const start = () => canvases.forEach((c) => Scene(c));
+  // a hidden canvas gets its scene the first time it is shown, so a page can hold every creature cheaply
+  const start = () => canvases.forEach((c) => {
+    if (!c.hidden) { Scene(c); return; }
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); Scene(c); } }).observe(c);
+  });
   // wait for the HUD font so the first labels don't render in a fallback face
   (document.fonts && document.fonts.load ? document.fonts.load('18px VT323').catch(() => {}) : Promise.resolve()).then(start);
 })();

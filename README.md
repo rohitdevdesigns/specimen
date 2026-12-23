@@ -16,7 +16,7 @@ Size it with CSS. The background is transparent.
 
 | Attribute | Values | What it does |
 | --- | --- | --- |
-| `name` | A creature name, such as `medusa` or `gulper-eel` | Which creature to show. `Specimen.names` lists all 27 |
+| `name` | A creature name, such as `medusa` or `gulper-eel` | Which creature to show. `Specimen.names` lists all 82 |
 | `theme` | `dark` (default), `light` | Match it to the page behind the creature |
 | `color` | Any CSS colour | Tints the creature; leave out for natural colours |
 | `speed` | `0` and up, default `1` | `0` is a still picture |
@@ -34,7 +34,7 @@ In React, copy `specimen-scan.all.js` (every creature in one file) into your pro
 
 ## How loading works
 
-`specimen-scan.js` is the tag and the scanner, about 9 KB compressed. Each creature is its own file in `creatures/`, 2 to 3 KB (the dragons 7 to 9 KB), fetched the first time a page uses it. `Specimen.load('squid')` fetches one ahead of time. If you host the files yourself, keep `creatures/` next to `specimen-scan.js`, or set `Specimen.base` to where they are.
+`specimen-scan.js` is the tag and the scanner, about 16 KB compressed. Each creature is its own file in `creatures/`, 2 to 4 KB (the dragons 7 to 9 KB), fetched the first time a page uses it. `Specimen.load('squid')` fetches one ahead of time. If you host the files yourself, keep `creatures/` next to `specimen-scan.js`, or set `Specimen.base` to where they are.
 
 ## Work on this site
 

@@ -1,0 +1,26 @@
+/*! Specimen creature: opabinia. Part of Specimen (https://github.com/rohitdevdesigns/specimen), MIT License, Copyright (c) 2026 Rohit Kumar. Loaded by specimen-scan.js. */
+(function (S) {
+  if (!S) return;
+  // Opabinia: five mushroom eyes, a hose of a nose with a toothed claw, and a body edged in lapping lobes
+  S.define('opabinia', ({ creature, TAU, lerp, clamp01, frac, hash }) => creature('OPABINIA REGALIS', [-2.75, -1, 1.8, 1.15], (K, t, ph) => {
+    const C = '110,230,200', O = '255,175,110', E = '225,255,245', V = '170,150,255', b = 0.04 * Math.sin(t * 1.1 + ph);
+    K.glow([0, 0], 1.8, '70,220,190', 0.13);
+    const T = K.tube(K.curve([[-0.7, -0.12 + b], [-0.2, -0.2 + b], [0.4, -0.16], [1.05, 0.0 - b]], 60), K.prof([[0, 0.14, 0.13], [0.15, 0.22, 0.2], [0.5, 0.24, 0.23], [0.85, 0.15, 0.15], [1, 0.09, 0.09]]));
+    // tail fan of upswept blades
+    for (let i = 0; i < 3; i++) for (const z of [0, 1]) { const p = T.at(0.9 + i * 0.045, -0.5), f = K.frame(p[0], p[1], -1.0 + i * 0.34 + z * 0.14 + 0.05 * Math.sin(t * 2 + i), 0.72 - z * 0.12); K.fin(f([[0, -0.07], [0, 0.07]]), f([[0.75, -0.17], [1, 0], [0.78, 0.16]]), { c: V, c2: E, n: 8, fill: z ? 0.12 : 0.3, ea: z ? 0.3 : 0.75, bands: 3, sag: 0.02 }); if (i === 1 && !z) K.tag('TAIL-FAN', f([0.7, 0])); }
+    // far row of lobes, body, near row with gill strips
+    const lobe = (i, near) => { const k = 0.13 + i * 0.055, w = Math.sin(t * 3.4 - i * 0.6 + (near ? 0 : 0.9)), p = T.at(k, 0.45), q = T.at(k + 0.09, 0.45), L = (0.44 - 0.012 * i) * (1 + 0.1 * w), d = 0.13 + 0.1 * w, lf = [p, [p[0] - 0.01 + d * 0.4, p[1] + L * 0.55], [p[0] + 0.05 + d, p[1] + L], [q[0] + 0.03 + d, q[1] + L * 0.92], [q[0] + 0.03 + d * 0.4, q[1] + L * 0.45], q]; K.shape(lf, { c: C, c2: V, fill: near ? 0.17 : 0.07, edge: near ? '170,250,225' : C, ea: near ? 0.6 : 0.25, bloom: near ? 0.05 : 0 }); if (near) { K.lines(Array.from({ length: 10 }, (_, j) => { const y = 0.12 + j * 0.085; return [[p[0] + d * y, p[1] + L * y], [(p[0] + q[0]) / 2 + d * y, p[1] + L * (y + 0.05)], [q[0] + d * y, q[1] + L * y]]; }), 0.6, O, 0.26); K.glow([p[0] + 0.07 + d, p[1] + L * 0.9], 0.1, C, 0.25 + 0.25 * w); } if (near && i === 6) K.tag('GILL-LOBE', [p[0] + 0.06 + d, p[1] + L * 0.6]); };
+    for (let i = 13; i >= 0; i--) lobe(i, false);
+    K.shape(T.out, { sharp: true, c: C, c2: V, fill: 0.4, edge: E, ea: 0.95, bloom: 0.16, skin: { seed: 202, hue: 165, span: 70, speck: 120, motes: 12, twinkle: 5 } });
+    for (let i = 0; i < 15; i++) { const k = 0.1 + i * 0.056; K.lines([0, 0.012].map((d) => [-1, -0.5, 0, 0.5, 1].map((s) => T.at(k + d + 0.018 * (1 - s * s), s))), 0.95, E, 0.5); K.dot(T.at(k + 0.03, -0.55), 1.8, O, 0.4 + 0.5 * Math.max(0, Math.sin(t * 2.5 - i * 0.5))); } K.tag('TRUNK-SEGMENT', T.at(0.5, -0.5));
+    K.line(T.edge(0.05, 0.04, 0.96, 40), 4, O, 0.32); for (let i = 0; i < 9; i++) { const k = frac(i / 9 + t * 0.05); K.dot(T.at(k, 0.05), 1.5, '255,235,205', 0.8 * Math.sin(Math.PI * k)); }
+    for (let i = 13; i >= 0; i--) lobe(i, true);
+    // head and five eyes, each watching a different way
+    const hd = [[-0.6, -0.36 + b], [-0.8, -0.35 + b], [-0.95, -0.22 + b], [-0.97, -0.06 + b], [-0.85, 0.07 + b], [-0.64, 0.08 + b]]; K.shape(hd, { c: C, fill: 0.46, edge: E, ea: 0.95, bloom: 0.1, skin: { seed: 203, hue: 165, speck: 30, motes: 2 } });
+    [[-0.98, -0.47, 0.082], [-0.62, -0.62, 0.078], [-0.86, -0.63, 0.088], [-0.73, -0.5, 0.075], [-1.05, -0.3, 0.07]].forEach(([x, y, s], i) => { const e = [x + 0.018 * Math.sin(t * 1.2 + i * 2), y + b + 0.015 * Math.cos(t * 1.4 + i)], r0 = [-0.8 + (x + 0.8) * 0.35, -0.28 + b]; K.line([r0, [lerp(r0[0], e[0], 0.5), lerp(r0[1], e[1], 0.6)], e], 5.5, C, 0.45); K.line([r0, e], 0.9, E, 0.6); K.shape(K.ring(e[0], e[1], s * 1.15, s * 0.95, 18), { c: O, fill: 0.4, edge: E, ea: 0.95, bloom: 0.12 }); K.eye([e[0] - 0.012, e[1]], s * 0.62, { c: O, glow: 0.4 }); for (let j = 0; j < 12; j++) { const a = (j / 12) * TAU; K.dot([e[0] + Math.cos(a) * s * 0.92, e[1] + Math.sin(a) * s * 0.76], 0.8, '255,255,255', 0.35 + 0.5 * Math.sin(t * 3 + j)); } if (i === 2) K.tag('FIVE-EYES', e); });
+    // the nozzle: a ringed hose that reaches, grips, and curls back to the mouth
+    const cy = Math.sin(t * 0.8 + ph), P = K.curve([[-0.93, -0.05 + b], [-1.22, 0.12 + 0.05 * cy], [-1.4, 0.45], [-1.62 + 0.18 * cy, 0.74 - 0.05 * cy], [-1.95 + 0.4 * cy, 0.7 - 0.2 * cy]], 60), N = K.tube(P, (k) => 0.075 - 0.028 * k, { c: O, c2: C, fill: 0.46, edge: E, ea: 0.9, bloom: 0.12 }); K.lines(Array.from({ length: 42 }, (_, i) => { const k = 0.02 + i * 0.023; return [N.at(k, -0.98), N.at(k + 0.008, 0), N.at(k, 0.98)]; }), 0.9, E, 0.5); K.tag('PROBOSCIS', N.at(0.5, 0));
+    const g = K.frame(P[60][0], P[60][1], N.dir(1), 0.3), op = 0.25 + 0.2 * Math.sin(t * 2.1); for (const s of [-1, 1]) { const cl = g([[0, 0], [0.25, s * (0.2 + op * 0.4)], [0.7, s * (0.22 + op * 0.7)], [1.05, s * op * 0.55], [0.7, s * (0.06 + op * 0.45)], [0.3, s * 0.05]]); K.shape(cl, { c: O, fill: 0.55, edge: E, ea: 0.95 }); K.teeth(g([[0.35, s * (0.05 + op * 0.15)], [0.7, s * (0.06 + op * 0.45)], [1.02, s * op * 0.55]]), 6, 0.035, -s); } K.tag('CLAW', g([0.6, 0]));
+    K.motes(26, [-1.9, -1.1, 1.8, 1.0], C, { seed: 41 });
+  }));
+})(typeof window !== 'undefined' ? window.Specimen : null);

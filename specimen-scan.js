@@ -1,5 +1,5 @@
 /*!
- * Specimen 1.5.0: animated creatures for any website.
+ * Specimen 1.6.0: animated creatures for any website.
  * https://github.com/rohitdevdesigns/specimen
  * MIT License, Copyright (c) 2026 Rohit Kumar
  *
@@ -9,7 +9,7 @@
  *   <specimen-scan name="medusa"></specimen-scan>
  *
  * Attributes (all optional except name)
- *   name    one of 27 creatures, such as medusa, squid or anglerfish. Specimen.names lists them all.
+ *   name    one of 82 creatures, such as medusa, squid or anglerfish. Specimen.names lists them all.
  *   theme   dark (default) | light. Match it to the page behind the creature.
  *   color   any CSS colour; leave out for the natural colours
  *   speed   1 is normal, 0.5 is half speed, 0 is a still picture
@@ -135,6 +135,241 @@
     ctx.restore();
   }
 
+  /* ---------------- anatomy kit ----------------
+   * Most creatures are assembled from these parts. Points are [x, y] in r units, colours are 'r,g,b'.
+   * creature(taxon, box, draw) makes the class; draw(K, t, ph) paints one frame and names body parts
+   * with K.tag(label, point), so the scanner's tags sit exactly on what was drawn.
+   */
+  function kit(ctx, r, t) {
+    const ink = (c, a) => `rgba(${c},${Math.max(0, a).toFixed(3)})`, u = clamp(r / 90, 0.55, 1.6);
+    const K = { t, r, tags: [], ctx };
+    K.tag = (label, p) => K.tags.push([label, p[0], p[1]]);
+    K.glow = (p, s, c, a) => { if (a > 0.004 && s > 0) halo(ctx, p[0] * r, p[1] * r, s * r, ink(c, a)); };
+    K.dot = (p, px, c, a) => { if (a > 0.01) dot(ctx, p[0] * r, p[1] * r, px * u, ink(c, a)); };
+    // a function that places points at x, y turned by ang
+    K.frame = (x, y, ang = 0, sx = 1, sy = sx) => {
+      const c = Math.cos(ang), s = Math.sin(ang), f = (p) => (typeof p[0] === 'number' ? [x + p[0] * sx * c - p[1] * sy * s, y + p[0] * sx * s + p[1] * sy * c] : p.map(f));
+      return f;
+    };
+    K.along = (p, k) => { const f = clamp01(k) * (p.length - 1), i = Math.min(p.length - 2, f | 0), m = f - i; return [lerp(p[i][0], p[i + 1][0], m), lerp(p[i][1], p[i + 1][1], m)]; };
+    // smooth curve through control points, as n + 1 points
+    K.curve = (p, n = 40) => Array.from({ length: n + 1 }, (_, j) => {
+      const m = p.length - 1, x = (j / n) * m, i = Math.min(m - 1, x | 0), f = x - i, a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(m, i + 2)];
+      return [0, 1].map((q) => 0.5 * (2 * b[q] + (c[q] - a[q]) * f + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * f * f + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * f ** 3));
+    });
+    // where the middle joint of a two-bone limb sits; s picks which way it bends
+    K.ik = (a, b, l1, l2, s = 1) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], D = Math.hypot(dx, dy) || 1, d = Math.min(D, l1 + l2 - 0.001), c = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - c * c)) * s;
+      return [a[0] + (dx / D) * c - (dy / D) * h, a[1] + (dy / D) * c + (dx / D) * h];
+    };
+    // body profile from rows of [k, back, belly], eased between rows
+    K.prof = (rows) => (k) => {
+      let i = 0; while (i < rows.length - 2 && k > rows[i + 1][0]) i++;
+      const a = rows[i], b = rows[i + 1], m = clamp01((k - a[0]) / (b[0] - a[0])), e = (q) => {
+        const p = rows[Math.max(0, i - 1)][q], n = rows[Math.min(rows.length - 1, i + 2)][q];
+        return Math.max(0.003, clamp(0.5 * (2 * a[q] + (b[q] - p) * m + (2 * p - 5 * a[q] + 4 * b[q] - n) * m * m + (3 * a[q] - p - 3 * b[q] + n) * m ** 3), Math.min(a[q], b[q]) - 0.02, Math.max(a[q], b[q]) + 0.02));
+      };
+      return [e(1), e(2)];
+    };
+    K.ring = (x, y, rx, ry = rx, n = 28, wob = null, rot = 0) => Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * TAU, m = wob ? wob(a) : 1, px = Math.cos(a) * rx * m, py = Math.sin(a) * ry * m;
+      return [x + px * Math.cos(rot) - py * Math.sin(rot), y + px * Math.sin(rot) + py * Math.cos(rot)];
+    });
+    const trace = (p, closed, sharp) => {
+      const n = p.length, g = (i) => (closed ? p[(i + n) % n] : p[clamp(i, 0, n - 1)]);
+      ctx.moveTo(p[0][0] * r, p[0][1] * r);
+      for (let i = 0; i < (closed ? n : n - 1); i++) {
+        const b = g(i), c = g(i + 1);
+        if (sharp) { ctx.lineTo(c[0] * r, c[1] * r); continue; }
+        const a = g(i - 1), d = g(i + 2);
+        ctx.bezierCurveTo((b[0] + (c[0] - a[0]) / 6) * r, (b[1] + (c[1] - a[1]) / 6) * r, (c[0] - (d[0] - b[0]) / 6) * r, (c[1] - (d[1] - b[1]) / 6) * r, c[0] * r, c[1] * r);
+      }
+      if (closed) ctx.closePath();
+    };
+    K.lines = (list, w, c, a, o = {}) => {
+      if (a <= 0.004) return;
+      ctx.beginPath(); for (const p of list) if (p.length > 1) trace(p, o.closed, o.sharp);
+      ctx.lineWidth = w * u; ctx.strokeStyle = ink(c, a); ctx.stroke();
+    };
+    K.line = (p, w, c, a, o) => K.lines([p], w, c, a, o);
+    K.inside = (p, fn, sharp) => { ctx.save(); ctx.beginPath(); trace(p, true, sharp); ctx.clip(); fn(); ctx.restore(); };
+    // a filled body part with a lit edge; o.skin adds the shared surface detail
+    K.shape = (p, o = {}) => {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+      const c = o.c || '180,215,255', J = o.joint, g = J ? ctx.createLinearGradient(J[0][0] * r, J[0][1] * r, J[1][0] * r, J[1][1] * r) : ctx.createLinearGradient(x0 * r, y0 * r, o.side ? x1 * r : x0 * r, o.side ? y0 * r : y1 * r);
+      // a joint fades out where a limb or head grows from the body, so no seam shows
+      let line = ink(o.edge || c, o.ea ?? 0.7);
+      if (J) { const e = ctx.createLinearGradient(J[0][0] * r, J[0][1] * r, J[1][0] * r, J[1][1] * r); e.addColorStop(0, ink(o.edge || c, 0)); e.addColorStop(0.35, ink(o.edge || c, 0)); e.addColorStop(1, line); line = e; g.addColorStop(0, ink(c, 0)); g.addColorStop(1, ink(c, o.fill ?? 0.3)); }
+      else { g.addColorStop(0, ink(c, o.fill ?? 0.3)); g.addColorStop(1, ink(o.c2 || c, o.fill2 ?? (o.fill ?? 0.3) * 0.5)); }
+      ctx.beginPath(); trace(p, true, o.sharp);
+      ctx.fillStyle = g; ctx.fill();
+      if (o.bloom !== 0) { ctx.shadowColor = ink(o.edge || c, 0.75); ctx.shadowBlur = r * (o.bloom ?? 0.1); }
+      ctx.lineWidth = (o.w ?? 1.2) * u; ctx.strokeStyle = line; ctx.stroke(); ctx.shadowBlur = 0;
+      if (o.skin && !J) skin(ctx, [x0 * r, y0 * r, x1 * r, y1 * r], t, { dot: o.edge || c, speck: 50, motes: 8, twinkle: 3, glow: 0.18, ...o.skin });
+    };
+    // a body swept along a spine. wf(k) gives the half width, or [back, belly]. at(k, s): s from -1 (back) to 1 (belly)
+    K.tube = (p, wf, o) => {
+      const n = p.length - 1;
+      const N = p.map((_, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
+      const W = p.map((_, i) => { const w = wf(i / n); return Array.isArray(w) ? w : [w, w]; });
+      const T = { p };
+      T.at = (k, s = 0) => {
+        const f = clamp01(k) * n, i = Math.min(n - 1, f | 0), m = f - i, q = s < 0 ? 0 : 1, w = lerp(W[i][q], W[i + 1][q], m) * s;
+        return [lerp(p[i][0], p[i + 1][0], m) + lerp(N[i][0], N[i + 1][0], m) * w, lerp(p[i][1], p[i + 1][1], m) + lerp(N[i][1], N[i + 1][1], m) * w];
+      };
+      T.w = (k) => { const q = W[Math.round(clamp01(k) * n)]; return (q[0] + q[1]) / 2; };
+      T.dir = (k) => { const q = N[Math.round(clamp01(k) * n)]; return Math.atan2(-q[0], q[1]); };
+      T.edge = (s, k0 = 0, k1 = 1, m = 24) => Array.from({ length: m + 1 }, (_, i) => T.at(lerp(k0, k1, i / m), s));
+      T.out = [...p.map((_, i) => T.at(i / n, -1)), ...p.map((_, i) => T.at(1 - i / n, 1))];
+      if (o) K.shape(T.out, { sharp: true, ...o, joint: o.joint && [p[0], K.along(p, o.joint)] });
+      return T;
+    };
+    // contour lines that give a tube its volume: a few along it, many bowed across it
+    K.form = (T, c, a, { n = 22, bow = 0.02, k0 = 0.03, k1 = 0.97, long = [-0.7, -0.35, 0.05, 0.45, 0.78] } = {}) => {
+      if (n) K.lines(Array.from({ length: n }, (_, i) => { const k = lerp(k0, k1, (i + 0.5) / n); return [-1, -0.6, 0, 0.6, 1].map((s) => T.at(k + bow * (1 - s * s), s)); }), 0.6, c, a);
+      K.lines(long.map((s) => T.edge(s, k0, k1)), 0.5, c, a * 0.8);
+    };
+    // overlapping scales, with a gleam that rolls from head to tail
+    K.scales = (T, { n = 40, rows = 6, c = '220,240,255', a = 0.2, k0 = 0.04, k1 = 0.96, s0 = -1, s1 = 1, gleam = 0.6, speed = 0.16 } = {}) => {
+      const g = frac(t * speed) * 1.3 - 0.15, hot = [];
+      K.inside(T.out, () => {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const k = lerp(k0, k1, (i + 0.5) / n), ang = T.dir(k), rad = Math.max(1, (T.w(k) * (s1 - s0) / rows) * 0.62 * r), hit = 1 - Math.abs(k - g) / 0.07;
+          for (let j = 0; j <= rows; j++) {
+            const q = T.at(k, clamp(lerp(s0, s1, (j + (i % 2) / 2) / rows), -1, 1)), x = q[0] * r, y = q[1] * r;
+            ctx.moveTo(x + Math.cos(ang - 1.25) * rad, y + Math.sin(ang - 1.25) * rad); ctx.arc(x, y, rad, ang - 1.25, ang + 1.25);
+            if (hit > 0 && gleam) hot.push([x, y, rad, ang, hit]);
+          }
+        }
+        ctx.lineWidth = 0.65 * u; ctx.strokeStyle = ink(c, a); ctx.stroke();
+        for (const [x, y, rad, ang, hit] of hot) { ctx.beginPath(); ctx.arc(x, y, rad, ang - 1.25, ang + 1.25); ctx.lineWidth = u; ctx.strokeStyle = ink(c, gleam * hit); ctx.stroke(); }
+      }, true);
+    };
+    // pale underside split into plates
+    K.belly = (T, { s = 0.45, n = 30, c = '255,240,215', a = 0.35, k0 = 0.05, k1 = 0.9 } = {}) => {
+      const e = T.edge(s, k0, k1, 30);
+      ctx.beginPath(); trace([...e, ...T.edge(0.98, k0, k1, 30).reverse()], true, true); ctx.fillStyle = ink(c, a * 0.3); ctx.fill();
+      K.lines([e, ...Array.from({ length: n }, (_, i) => { const k = lerp(k0, k1, i / n); return [T.at(k, s), T.at(k + 0.006, (s + 1) / 2), T.at(k, 0.98)]; })], 0.7, c, a);
+    };
+    // irregular markings scattered over a tube
+    K.spots = (T, { n = 40, c = '255,255,255', a = 0.2, size = 0.04, seed = 1, k0 = 0.08, k1 = 0.92, s0 = -0.85, s1 = 0.6, ring = true } = {}) => {
+      for (let i = 0; i < n; i++) {
+        const q = T.at(lerp(k0, k1, hash(i, seed)), lerp(s0, s1, hash(i, seed + 1))), s = size * (0.35 + 0.8 * hash(i, seed + 2)) * r;
+        ctx.beginPath(); ctx.ellipse(q[0] * r, q[1] * r, s, s * (0.5 + 0.4 * hash(i, seed + 3)), hash(i, seed + 4) * 3, 0, TAU);
+        ctx.fillStyle = ink(c, a * 0.6); ctx.fill();
+        if (ring) { ctx.lineWidth = 0.6 * u; ctx.strokeStyle = ink(c, a); ctx.stroke(); }
+      }
+    };
+    // a row of light organs lit in a travelling wave
+    K.lights = (T, { s = 0.7, n = 24, c = '150,220,255', k0 = 0.08, k1 = 0.92, speed = 3, size = 1.4, base = 0.25 } = {}) => {
+      for (let i = 0; i < n; i++) {
+        const q = T.at(lerp(k0, k1, i / (n - 1)), s), a = Math.max(0, Math.sin(t * speed - i * 0.45)) ** 3;
+        if (a > 0.3) K.glow(q, 0.07, c, a * 0.5);
+        K.dot(q, size, c, base + (1 - base) * a); K.dot(q, size * 0.45, '255,255,255', 0.3 + 0.7 * a);
+      }
+    };
+    // membrane between a base line a and an outer line b, carried on n rays that fork near the edge
+    K.fin = (a, b, { c = '180,215,255', c2 = c, n = 12, fill = 0.22, ea = 0.5, ray = 0.4, sag = 0.08, bands = 3, tips = 0, bend = 0, skin: sk } = {}) => {
+      const A = [], B = [], M = [];
+      for (let i = 0; i < n; i++) {
+        const k = i / (n - 1), p = K.along(a, k), q = K.along(b, k);
+        A.push(p); B.push(q); M.push([lerp(p[0], q[0], 0.55) - (q[1] - p[1]) * bend, lerp(p[1], q[1], 0.55) + (q[0] - p[0]) * bend]);
+      }
+      const out = [...A], lp = (p, q, k) => [lerp(p[0], q[0], k), lerp(p[1], q[1], k)];
+      for (let i = n - 1; i >= 0; i--) { out.push(B[i]); if (i && sag) out.push(lp(lp(B[i], B[i - 1], 0.5), lp(A[i], A[i - 1], 0.5), sag)); }
+      const m0 = K.along(a, 0.5), m1 = K.along(b, 0.5), g = ctx.createLinearGradient(m0[0] * r, m0[1] * r, m1[0] * r, m1[1] * r);
+      g.addColorStop(0, ink(c, fill)); g.addColorStop(1, ink(c2, fill * 0.45));
+      ctx.beginPath(); trace(out, true, true); ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = 0.9 * u; ctx.strokeStyle = ink(c2, ea); ctx.stroke();
+      if (sk) K.shape(out, { sharp: true, c, fill: 0, ea: 0, bloom: 0, skin: sk });
+      const forks = [];
+      for (let i = 0; i < n; i++) for (const d of [-1, 1]) { const o = B[i + d]; if (o) forks.push([lp(M[i], B[i], 0.45), lp(B[i], o, 0.26)]); }
+      K.lines(A.map((p, i) => [p, M[i], B[i]]), 0.8, c2, ray); K.lines(forks, 0.45, c2, ray * 0.6);
+      if (bands) K.lines(Array.from({ length: bands }, (_, j) => A.map((p, i) => lp(p, B[i], (j + 1) / (bands + 1)))), 0.45, c2, ray * 0.45);
+      if (tips) for (const q of B) K.dot(q, 1.1, '255,255,255', tips);
+      return { A, B };
+    };
+    // an armoured, jointed leg: joints is a list of points
+    K.leg = (joints, w0, w1, { c = '255,190,160', edge = '255,235,215', a = 0.4, spines = 0, claw = 0 } = {}) => {
+      const n = joints.length - 1;
+      for (let i = 0; i < n; i++) {
+        const p = joints[i], q = joints[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+        const wa = lerp(w0, w1, i / n), wb = lerp(w0, w1, (i + 1) / n) * 0.85, at = (k, s) => [p[0] + dx * k + nx * s, p[1] + dy * k + ny * s];
+        ctx.beginPath(); trace([at(0, wa * 0.7), at(0.2, wa), at(0.85, wb), at(1, wb * 0.7), at(1, -wb * 0.7), at(0.85, -wb), at(0.2, -wa), at(0, -wa * 0.7)], true, true);
+        ctx.fillStyle = ink(c, a); ctx.fill(); ctx.lineWidth = 0.8 * u; ctx.strokeStyle = ink(edge, a * 1.3); ctx.stroke();
+        const marks = [[at(0.1, -wa * 0.3), at(0.9, -wb * 0.3)]];
+        for (let j = 1; j < 4; j++) marks.push([at(j / 4, -wa * 0.6), at(j / 4 + 0.03, 0), at(j / 4, wa * 0.6)]);
+        for (let j = 0; j < spines; j++) { const k = (j + 0.6) / spines, s = j % 2 ? 1 : -1; marks.push([at(k, s * wa * 0.8), at(k + 0.08, s * (wa + 0.035))]); }
+        K.lines(marks, 0.55, edge, a);
+        K.dot(q, 1.3, '255,250,240', a * 1.4);
+      }
+      if (claw) { const p = joints[n - 1], q = joints[n], g = Math.atan2(q[1] - p[1], q[0] - p[0]), f = K.frame(q[0], q[1], g); K.lines([f([[0, 0], [claw * 0.6, -claw * 0.35], [claw, 0.1 * claw]]), f([[0, 0], [claw * 0.5, claw * 0.35], [claw * 0.9, 0.18 * claw]])], 1.4, edge, a * 1.8); }
+    };
+    // a soft tapering arm or tentacle that waves; returns its points
+    K.strand = (p0, ang, len, { n = 22, amp = 0.5, freq = 5, speed = 1.5, ph = 0, curl = 0, w0 = 0.02, w1 = 0.002, c = '200,220,255', edge = c, a = 0.4, ea = 0.4, suckers = 0, side = 1, beads = 0 } = {}) => {
+      const p = [p0]; let q = p0;
+      for (let i = 1; i <= n; i++) { const k = i / n, h = ang + amp * Math.sin(k * freq - t * speed + ph) * (0.25 + 0.75 * k) + curl * k * k; q = [q[0] + Math.cos(h) * len / n, q[1] + Math.sin(h) * len / n]; p.push(q); }
+      const T = K.tube(p, (k) => lerp(w0, w1, k ** 0.8));
+      ctx.beginPath(); trace(T.out, true, true); ctx.fillStyle = ink(c, a); ctx.fill(); ctx.lineWidth = 0.7 * u; ctx.strokeStyle = ink(edge, ea); ctx.stroke();
+      if (suckers) for (let i = 0; i < suckers; i++) { const k = 0.06 + 0.9 * (i / suckers), v = T.at(k, side * 0.75), s = Math.max(0.6, T.w(k) * r * 0.32); ctx.beginPath(); ctx.arc(v[0] * r, v[1] * r, s, 0, TAU); ctx.lineWidth = 0.7 * u; ctx.strokeStyle = ink('255,245,240', 0.5 * (1 - k * 0.6)); ctx.stroke(); }
+      if (beads) for (let i = 1; i <= beads; i++) K.dot(K.along(p, i / beads), 1.1, '255,255,255', 0.25 + 0.6 * Math.max(0, Math.sin(t * 3 - i * 0.7 + ph)));
+      return p;
+    };
+    // a feather or gill: barbs swept along both sides of a shaft
+    K.plume = (p, len, n, { c = '255,200,160', c2 = c, a = 0.4, lean = 0.7, tips = 0.5, w = 0.7, sides = [-1, 1], curl = 0.25 } = {}) => {
+      const T = K.tube(p, () => 1), barbs = [], ends = [];
+      for (let i = 0; i < n; i++) for (const s of sides) {
+        const k = (i + 0.5) / n, b = K.along(p, k), l = len(k), h = T.dir(k) + s * (Math.PI / 2 - lean), e = [b[0] + Math.cos(h) * l, b[1] + Math.sin(h) * l];
+        const m = [b[0] + Math.cos(h + s * curl) * l * 0.55, b[1] + Math.sin(h + s * curl) * l * 0.55];
+        barbs.push([b, m, e]); ends.push(e);
+      }
+      K.lines(barbs, w, c, a); K.line(p, w * 1.8, c2, a * 1.5);
+      if (tips) ends.forEach((e, i) => K.dot(e, 0.9, c2, tips * (0.4 + 0.6 * Math.max(0, Math.sin(t * 2.5 - i * 0.3)))));
+    };
+    K.eye = (p, s, { c = '255,215,110', slit = 0, ang = 0, glow = 0.4 } = {}) => {
+      const x = p[0] * r, y = p[1] * r, e = (rx, ry, turn = 0) => { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.3, rx * r), Math.max(0.3, ry * r), ang + turn, 0, TAU); };
+      K.glow(p, s * 2.6, c, glow);
+      e(s, s); ctx.fillStyle = ink(c, 0.55); ctx.fill(); ctx.lineWidth = u; ctx.strokeStyle = ink('255,250,235', 0.7); ctx.stroke();
+      K.lines(Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * TAU; return [[p[0] + Math.cos(a) * s * 0.5, p[1] + Math.sin(a) * s * 0.5], [p[0] + Math.cos(a) * s * 0.92, p[1] + Math.sin(a) * s * 0.92]]; }), 0.5, '255,255,240', 0.4);
+      ctx.globalCompositeOperation = 'source-over'; e(slit ? s * 0.18 : s * 0.48, slit ? s * 0.8 : s * 0.48); ctx.fillStyle = 'rgba(6,6,14,0.92)'; ctx.fill(); ctx.globalCompositeOperation = 'lighter';
+      K.dot([p[0] - s * 0.3, p[1] - s * 0.35], clamp(s * r * 0.16, 0.7, 4) / u, '255,255,255', 0.95);
+      e(s * 1.35, s * 1.25); ctx.lineWidth = 0.6 * u; ctx.strokeStyle = ink(c, 0.35); ctx.stroke();
+    };
+    // teeth standing along a line; side picks which way they point
+    K.teeth = (p, n, len, side = 1, { c = '255,250,235', a = 0.8, wide = 0.45, lean = 0 } = {}) => {
+      const T = K.tube(p, () => 1); ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const k = (i + 0.5) / n, d = (wide / n), l = typeof len === 'function' ? len(k, i) : len, b = K.along(p, k), h = T.dir(k) + side * Math.PI / 2 - lean * side;
+        trace([K.along(p, k - d), [b[0] + Math.cos(h) * l, b[1] + Math.sin(h) * l], K.along(p, k + d)], true, true);
+      }
+      ctx.fillStyle = ink(c, a * 0.75); ctx.fill(); ctx.lineWidth = 0.6 * u; ctx.strokeStyle = ink(c, a); ctx.stroke();
+    };
+    // particles drifting through a region [x0, y0, x1, y1]; rise > 0 floats them up
+    K.motes = (n, b, c, { seed = 1, rise = 0.05, size = 1.2, a = 0.6, sway = 0.05 } = {}) => {
+      for (let i = 0; i < n; i++) {
+        const k = frac(hash(i, seed) + t * rise * (0.5 + hash(i, seed + 1))), q = [lerp(b[0], b[2], hash(i, seed + 2)) + Math.sin(t * 0.8 + i) * sway, lerp(b[3], b[1], k)];
+        K.dot(q, size * (0.5 + hash(i, seed + 3)), c, a * Math.sin(Math.PI * k) * (0.4 + 0.6 * Math.max(0, Math.sin(t * 2.2 + i * 1.7))));
+      }
+    };
+    return K;
+  }
+
+  // stands in for a canvas when only the part positions are wanted
+  const nul = new Proxy({}, { get: (o, k) => (/^create/.test(String(k)) ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+  function creature(taxon, box, paint) {
+    return class {
+      constructor(r) { this.r = r; this.ph = rand(0, TAU); this.taxon = taxon; this.box = box; }
+      _run(ctx, t) { const K = kit(ctx, this.r, t); paint(K, t, this.ph); this._tags = K.tags; this._t = t; this._tr = this.r; }
+      draw(ctx, t) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; this._run(ctx, t); }
+      anchors(t) {
+        if (this._t !== t || this._tr !== this.r) this._run(nul, t);
+        return this._tags.map(([label, x, y]) => ({ label, x: x * this.r, y: y * this.r }));
+      }
+    };
+  }
+
   /* ================================================================
    * Creatures live in their own files (creatures/<name>.js) and load the first
    * time a page uses them. specimen-scan.all.js bundles them all in one file.
@@ -146,11 +381,22 @@
     'firefly-squid', 'cuttlefish', 'vampire-squid', 'dumbo-octopus', 'glass-octopus',
     'nautilus', 'sea-angel', 'blue-dragon', 'anglerfish', 'viperfish',
     'barreleye', 'gulper-eel', 'lanternfish', 'seahorse', 'manta-ray',
-    'western-dragon', 'eastern-dragon',
+    'western-dragon', 'eastern-dragon', 'sea-wasp', 'sea-anemone', 'sea-pen',
+    'venus-girdle', 'bloody-belly', 'giant-squid', 'deep-sea-shrimp', 'krill',
+    'spider-crab', 'giant-isopod', 'copepod', 'brittle-star', 'feather-star',
+    'sea-urchin', 'swimming-cucumber', 'tomopteris', 'tube-worm', 'christmas-tree-worm',
+    'salp-chain', 'pyrosome', 'hatchetfish', 'leafy-seadragon', 'lanternshark',
+    'goblin-shark', 'green-turtle', 'sperm-whale', 'blue-whale', 'sea-sparkle',
+    'diatom', 'radiolarian', 'anomalocaris', 'opabinia', 'trilobite',
+    'ammonite', 'plesiosaur', 'mosasaur', 'ichthyosaur', 'megalodon',
+    'dunkleosteus', 't-rex', 'stegosaurus', 'spinosaurus', 'quetzalcoatlus',
+    'kraken', 'leviathan', 'sea-serpent', 'hydra', 'phoenix',
+    'trench-titan', 'reef-colossus', 'storm-ray', 'voltjelly', 'cinderfin',
+    'frostling', 'mossnail',
   ];
   const species = {};
   const waiting = {};
-  const lib = { TAU, rand, lerp, clamp, clamp01, halo, dot, limb, normalAt, frac, hash, skin };
+  const lib = { TAU, rand, lerp, clamp, clamp01, halo, dot, limb, normalAt, frac, hash, skin, creature };
   // creature files come from wherever this script came from, so they share its version
   const me = document.currentScript || [...document.scripts].find((s) => /specimen-scan(\.all)?\.js/.test(s.src));
   let base = me && me.src ? new URL('.', me.src).href : './';
@@ -615,7 +861,7 @@
     return el;
   }
 
-  const api = { version: '1.5.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot },
+  const api = { version: '1.6.0', names: NAMES, parts: partsOf, species, load, define, add, draw: { halo, dot },
     hue: (x) => hueOf(typeof x === 'function' ? x : x.constructor) };
   // where creature files are fetched from; set it if you host the files somewhere else
   Object.defineProperty(api, 'base', { get: () => base, set: (v) => { base = new URL(v, location.href).href.replace(/\/?$/, '/'); } });

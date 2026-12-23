@@ -10,10 +10,10 @@ A visitor finds an underwater creature, copies it, and has it moving on their ow
 
 - **The library**: `specimen-scan.js`, one file with all four creatures and a `<specimen-scan>` tag. Transparent background, dark and light pages, custom colour, speed, pointer on or off, body-part labels and live position. Tested on plain pages and in React 18.
 - **The front page**: a builder that writes the code as you change it, three steps, three layouts to copy, React and JavaScript use, and every option.
-- **The specimen tree**: 55 specimens in 10 groups. 4 are drawn and can be copied, 7 are up next, 44 are planned.
+- **The specimen tree**: 82 specimens, all drawn and ready to copy.
 - **MIT licence.**
 
-Not started: new creature drawings, individual specimen pages, and the redesign of Our Story and Field Notes.
+Not started: individual specimen pages, and the redesign of Our Story and Field Notes.
 
 ## Scope: beyond the sea
 
@@ -21,10 +21,10 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 
 | Realm | Examples | Status |
 | --- | --- | --- |
-| Ocean life | Medusa, squid, viperfish | 25 drawn, 30 planned |
-| Prehistoric | Anomalocaris, megalodon, Tyrannosaurus | 13 planned |
-| Myths and legends | Kraken, leviathan, western dragon, phoenix | 2 drawn, 5 planned |
-| Originals | Trench titan, Voltjelly | 7 planned |
+| Ocean life | Medusa, squid, viperfish | 55 drawn |
+| Prehistoric | Anomalocaris, megalodon, Tyrannosaurus | 13 drawn |
+| Myths and legends | Kraken, leviathan, western dragon, phoenix | 7 drawn |
+| Originals | Trench titan, Voltjelly | 7 drawn |
 
 **Rights rule.** Only real animals, creatures from public-domain myths, and designs that are our own. No characters owned by others, such as film monsters, game creatures or mascots, and no close look-alikes. People ship this code on their own sites under the MIT licence, so one borrowed character would put them and this repository at legal risk. Giants and pocket companions fill that space with designs nobody else owns.
 
@@ -34,7 +34,7 @@ The library grows past ocean life, in the same design language (glow, scanner ta
 
 ## One file or many?
 
-Since 1.4.0 the library is split. `specimen-scan.js` (about 9 KB compressed) holds the tag, the scanner and the shared drawing helpers. Each creature is its own file in `creatures/` (2 to 3 KB) and loads the first time a page uses it. `specimen-scan.all.js` bundles everything for bundlers and offline use; `node build.js` regenerates it. The link people paste did not change.
+Since 1.4.0 the library is split. `specimen-scan.js` (about 16 KB compressed) holds the tag, the scanner and the shared drawing helpers. Each creature is its own file in `creatures/` (2 to 4 KB) and loads the first time a page uses it. `specimen-scan.all.js` bundles everything for bundlers and offline use; `node build.js` regenerates it. The link people paste did not change.
 
 New creatures should share movement with existing ones (the rigs listed in `specimens-data.js`) and use the shared `skin()` helper so they match the others in detail.
 
@@ -59,9 +59,10 @@ Keep the dark sea, the glow and the live scanner labels. Use the scanner styling
    Batch 3, in 1.2.0: Atolla, crystal jelly, lion's mane, man o' war, glass octopus, barreleye, gulper eel.
    Batch 4, in 1.3.0: sea angel, blue dragon, chambered nautilus, cuttlefish, manta ray, seahorse, lanternfish.
    Dragons, in 1.5.0: western dragon (wings, fire in bursts) and eastern dragon (cloud-swimming coil, pearl). The first creatures off the sea floor.
+   Everything else, in 1.6.0: the remaining 55, drawn with a shared anatomy kit in the core (bodies, fins, scales, limbs, tentacles, eyes). The tree is complete.
 3. **Specimen pages**, one per drawn creature.
 4. **Rework** Our Story into About, and Field Notes into release notes.
-5. **Everything else**, in small batches, ordered by what people ask for.
+5. **New creatures**, beyond the first 82, ordered by what people ask for.
 
 ## Decisions
 

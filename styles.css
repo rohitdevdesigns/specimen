@@ -391,13 +391,11 @@ footer { border-top: 1px solid var(--line); color: var(--dim); margin: 0 auto; m
 .library { padding: 40px 0 130px; }
 .library [hidden] { display: none; }
 .tree-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; padding-bottom: 28px; }
-.tree-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.tree-chips button, .tree-empty button {
+.tree-empty button {
   font: inherit; font-size: .95rem; color: var(--ink); background: none; cursor: pointer;
   border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px;
 }
-.tree-chips button:hover, .tree-empty button:hover { border-color: var(--cyan); }
-.tree-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #000; }
+.tree-empty button:hover { border-color: var(--cyan); }
 .tree-field { display: grid; gap: 6px; color: var(--dim); font-size: .85rem; }
 .tree-field select, .tree-field input {
   font: inherit; font-size: 1rem; color: var(--ink); background: #0a0d18; height: 42px;

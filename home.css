@@ -25,6 +25,13 @@ legend, .range { color: #a3b1cb; font-size: .95rem; padding: 0; }
 .pick input, .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .pick span { display: block; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: .98rem; line-height: 1.2; }
 .small span { padding: 7px 12px; font-size: .9rem; }
+.pick-search { width: 100%; height: 42px; margin-top: 8px; padding: 0 14px; font: inherit; font-size: 1rem; color: var(--ink); background: #0a0d18; border: 1px solid var(--line); border-radius: 12px; }
+.pick-search::placeholder { color: var(--dim); opacity: 1; }
+.pick-search:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.pick-list { max-height: 264px; margin-top: 12px; padding: 3px 8px 6px 3px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.pick-list p { margin: 0; color: var(--dim); font-size: .9rem; }
+.pick-list p span { font-variant-numeric: tabular-nums; opacity: .7; }
+.pick-group + .pick-group { margin-top: 18px; }
 .pick:hover span { border-color: var(--cyan); }
 .pick input:checked + span { background: var(--ink); border-color: var(--ink); color: #000; }
 .swatch span { display: block; width: 40px; height: 40px; border-radius: 50%; border: 5px solid #0a0d18; box-shadow: 0 0 0 1px var(--line); }

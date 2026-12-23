@@ -18,7 +18,6 @@
   const zoneSel = document.getElementById('tree-zone');
   const count = document.getElementById('tree-count');
   const empty = document.getElementById('tree-empty');
-  const chips = [...document.querySelectorAll('.tree-chips button')];
 
   // so "man o' war" typed with a straight quote still matches
   const plain = (t) => t.toLowerCase().replace(/’/g, "'").replace(/\u00a0/g, ' ');
@@ -50,9 +49,9 @@
     title.append(el('span', 'tree-sci', g.sci));
     const all = g.branches.flatMap((b) => b.specimens);
     const drawn = all.filter((s) => s.status === 'drawn').length;
-    sum.append(title, el('span', 'tree-tally', `${drawn} of ${all.length} drawn`));
+    sum.append(title, el('span', 'tree-tally', drawn === all.length ? `${drawn} creature${drawn === 1 ? '' : 's'}` : `${drawn} of ${all.length} drawn`));
     d.append(sum);
-    d.open = drawn > 0;
+    d.open = !groups.some((o) => o.realm === g.realm); // the first group of each realm starts open
     const gRows = [];
     const ul = el('ul', 'tree-branches');
     for (const b of g.branches) {
@@ -65,7 +64,8 @@
         const leaf = el('li', 'tree-leaf');
         const btn = el('button', `leaf is-${s.status}`);
         btn.type = 'button';
-        btn.append(el('span', 'leaf-dot'), el('span', 'leaf-name', s.name), el('span', 'leaf-status', STATUS[s.status]));
+        btn.append(el('span', 'leaf-dot'), el('span', 'leaf-name', s.name));
+        if (s.status !== 'drawn') btn.append(el('span', 'leaf-status', STATUS[s.status]));
         btn.addEventListener('click', () => select(s.id, true));
         leaf.append(btn);
         leaves.append(leaf);
@@ -118,13 +118,12 @@
   }
 
   /* ---------- filters ---------- */
-  let status = 'all';
   function filter() {
     const q = plain(search.value).trim(), zone = zoneSel.value;
-    const active = q || zone !== 'all' || status !== 'all';
+    const active = q || zone !== 'all';
     let shown = 0;
     for (const r of rows) {
-      const ok = (status === 'all' || r.s.status === status) && (zone === 'all' || r.s.zone === zone) && (!q || r.hay.includes(q));
+      const ok = (zone === 'all' || r.s.zone === zone) && (!q || r.hay.includes(q));
       r.li.hidden = !ok;
       if (ok) shown++;
     }
@@ -142,13 +141,8 @@
   }
   search.addEventListener('input', filter);
   zoneSel.addEventListener('change', filter);
-  chips.forEach((c) => c.addEventListener('click', () => {
-    status = c.dataset.status;
-    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-    filter();
-  }));
   document.getElementById('tree-reset').addEventListener('click', () => {
-    search.value = ''; zoneSel.value = 'all'; chips[0].click(); search.focus();
+    search.value = ''; zoneSel.value = 'all'; filter(); search.focus();
   });
 
   phone.addEventListener('change', place);

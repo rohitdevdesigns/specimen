@@ -47,6 +47,22 @@
     document.getElementById('speed-value').textContent = v.get('speed') === '0' ? 'Still' : `${v.get('speed')}×`;
     code.textContent = window.embedCode(attrs);
   }
+  // the creature list narrows as you type
+  const find = document.getElementById('pick-search');
+  const pickGroups = [...document.querySelectorAll('.pick-group')];
+  const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
+  find.addEventListener('input', (e) => {
+    e.stopPropagation();
+    const q = plain(find.value).trim();
+    let any = false;
+    for (const g of pickGroups) {
+      const picks = [...g.querySelectorAll('.pick')], whole = plain(g.firstElementChild.textContent).includes(q);
+      picks.forEach((p) => { p.hidden = !whole && !plain(p.textContent).includes(q); });
+      g.hidden = picks.every((p) => p.hidden);
+      any = any || !g.hidden;
+    }
+    document.getElementById('pick-none').hidden = any;
+  });
   form.addEventListener('input', update);
   form.addEventListener('change', (e) => { if (e.target.name === 'name' && window.siteSound) window.siteSound.ping(); });
   form.addEventListener('submit', (e) => e.preventDefault());
