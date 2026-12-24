@@ -2,7 +2,9 @@
 
 Animated creatures you can paste into any website. One file, no dependencies, MIT licensed.
 
-https://rohitdevdesigns.github.io/specimen/
+[![Five Specimen creatures in turn: a jellyfish, a fire-breathing dragon, an anglerfish, a phoenix and a kraken](docs/specimen.gif)](https://rohitdevdesigns.github.io/specimen/)
+
+**[Try all 82 creatures live](https://rohitdevdesigns.github.io/specimen/)**. If you use one, a star helps other people find it.
 
 ## Use it
 

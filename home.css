@@ -11,11 +11,12 @@ p code, td code, th code { font: 400 .88em 'DM Mono', ui-monospace, monospace; c
 .intro h1 { font-size: clamp(2.7rem, 5.2vw, 4.7rem); line-height: .98; letter-spacing: -.055em; text-shadow: none; }
 .intro p { margin: 0; color: #a3b1cb; font-size: 1.15rem; max-width: 42ch; }
 
-.builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: #0a0d18; }
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 26px; overflow: clip; background: #0a0d18; }
 .stage { position: relative; min-height: 520px; background: #03050b; transition: background .3s; }
 .stage.is-light { background: #f4f6fa; color: #14181f; }
 .stage.is-sea { background: #000; }
-.stage specimen-scan { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* sized to the first screen, then stays beside the controls while you scroll them */
+.stage specimen-scan { position: sticky; top: 20px; width: 100%; height: min(100%, max(440px, calc(100vh - 270px))); }
 #builder { display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; min-width: 0; }
 #builder [hidden] { display: none; }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -89,6 +90,7 @@ td:nth-child(2) code { margin-right: 10px; }
   .intro { grid-template-columns: minmax(0, 1fr); }
   .builder, .recipes article, .two, .hello { grid-template-columns: minmax(0, 1fr); }
   .stage { min-height: 380px; }
+  .stage specimen-scan { position: absolute; inset: 0; height: 100%; }
   .steps li { grid-template-columns: 44px minmax(0, 1fr); }
   .steps .code { grid-column: 1 / -1; grid-row: auto; margin-top: 16px; }
   .aside { margin-left: 0; }

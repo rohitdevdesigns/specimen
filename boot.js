@@ -11,7 +11,7 @@
   if (seen) { boot.remove(); return; }
 
   const lines = ['SONAR ARRAY', 'PHOTON GAIN', 'SPECIMEN DB', 'HUD LINK'];
-  const results = ['OK', 'OK', '4 ENTRIES', 'LOCKED'];
+  const results = ['OK', 'OK', '82 ENTRIES', 'LOCKED'];
   const log = boot.querySelector('.boot-log'), bar = boot.querySelector('.boot-bar span');
   const started = performance.now();
   const MIN = reduce ? 250 : 1300, MAX = 3000;
